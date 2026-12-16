@@ -1,0 +1,42 @@
+{
+  "spacing-4": {
+    "$type": "dimension",
+    "$value": "4px"
+  },
+  "spacing-8": {
+    "$type": "dimension",
+    "$value": "8px"
+  },
+  "spacing-12": {
+    "$type": "dimension",
+    "$value": "12px"
+  },
+  "spacing-16": {
+    "$type": "dimension",
+    "$value": "16px"
+  },
+  "spacing-20": {
+    "$type": "dimension",
+    "$value": "20px"
+  },
+  "spacing-24": {
+    "$type": "dimension",
+    "$value": "24px"
+  },
+  "spacing-32": {
+    "$type": "dimension",
+    "$value": "32px"
+  },
+  "spacing-40": {
+    "$type": "dimension",
+    "$value": "40px"
+  },
+  "spacing-48": {
+    "$type": "dimension",
+    "$value": "48px"
+  },
+  "spacing-64": {
+    "$type": "dimension",
+    "$value": "64px"
+  }
+}

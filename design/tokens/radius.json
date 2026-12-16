@@ -1,0 +1,38 @@
+{
+  "radius-xs": {
+    "$type": "dimension",
+    "$value": "6px"
+  },
+  "radius-sm": {
+    "$type": "dimension",
+    "$value": "8px"
+  },
+  "radius-md": {
+    "$type": "dimension",
+    "$value": "12px"
+  },
+  "radius-button": {
+    "$type": "dimension",
+    "$value": "14px"
+  },
+  "radius-input": {
+    "$type": "dimension",
+    "$value": "14px"
+  },
+  "radius-card": {
+    "$type": "dimension",
+    "$value": "20px"
+  },
+  "radius-card-lg": {
+    "$type": "dimension",
+    "$value": "24px"
+  },
+  "radius-sheet": {
+    "$type": "dimension",
+    "$value": "28px"
+  },
+  "radius-pill": {
+    "$type": "dimension",
+    "$value": "999px"
+  }
+}

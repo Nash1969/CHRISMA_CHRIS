@@ -1,0 +1,21 @@
+# Known issues and limitations
+
+| ID | Area | Issue | Impact | Plan |
+|----|------|-------|--------|------|
+| K-01 | Build | Resolved 2026-12-16: the app compiles, analyzes clean (infos only) and runs on the emulator. | n/a | n/a |
+| K-02 | Push | Push delivery cannot be verified until a Firebase project exists and the app has its client values. Without them push is off; the in-app inbox still works. | No phone notifications until configured. | Owner creates Firebase project; then test on emulator with Google Play image. |
+| K-03 | Backend | Deployed to Supabase and smoke-tested in a rolled-back transaction. Not yet exercised end-to-end from the app: Realtime delivery, Storage uploads over HTTP, Auth e-mail confirmation, Edge Functions (not deployed). | Hosted integration partly verified. | Real-device sign-up by the owner; deploy Edge Functions once secrets are set. |
+| K-04 | Evidence | Voice notes are attached from an audio file; in-app recording is not in v1. Video/voice playback opens a 5-minute link; in-app players come later. | Slightly more steps for voice tasks. | Follow-up release. |
+| K-05 | Emulator | Firmware virtualization was reported disabled; emulator speed depends on Windows Hypervisor Platform. | Screenshots/perf may be slow or the emulator may not boot. | Check with `emulator-accel`; enable virtualization in BIOS if needed. |
+| K-06 | Achievements | "Unstoppable" counts rounds with an approved task in consecutive round numbers; "Master of Mystery" requires never being identified by a scoring guess and never self-revealing. Definitions are an interpretation of the design text. | Possible difference from intent. | Owner review (see DECISION_REGISTER). |
+| K-07 | Rank change | The Figma `rankChange` component is not used: v1 keeps no rank history. | Cosmetic. | Optional later. |
+| K-08 | Scale | Alias pool supports up to 50 players × 49 rounds (2,500 names); larger games fail at start with a clear error. | Only for very large groups. | Extend word lists if needed. |
+| K-09 | Local test stub | pg_cron only runs jobs if the extension exists when the server starts (seen locally); on Supabase pg_cron is managed. | None in production. | n/a |
+| K-10 | Analyzer | ~45 `deprecated_member_use` infos for `package:flutter/material.dart` and Flutter localizations (see T-09). | None at runtime in Flutter 3.50. | Migrate to material_ui after v1. |
+| K-11 | Build | `file_picker` and `firebase_core` still apply the Kotlin Gradle Plugin themselves; Flutter warns that a future release will require Built-in Kotlin. Builds fine today. | None now. | Upgrade those plugins when versions with Built-in Kotlin support are out (not upgraded now: no unnecessary dependency changes). |
+| K-12 | Build | Kotlin incremental compilation fails when the project (D:) and Gradle caches (C:) are on different drives; turned off with `kotlin.incremental=false`. | Slightly slower incremental Android builds. | None needed. |
+| K-13 | Supabase advisor | 35 WARN "signed-in users can execute SECURITY DEFINER function" remain on purpose (player RPCs are the only write path; each validates the caller). | None; documented. | n/a |
+| K-14 | Design fidelity | Most of the 44 screens and 38 states are simplified compositions of the Figma frames (SCREEN_FIDELITY_AUDIT.md). Shared shell, buttons, inputs, segmented control, Lottie backgrounds and screens 01–04 have been ported; the rest are being ported screen by screen, each verified by new emulator screenshots. | Visual differences from the approved design. | Batches after job 007. |
+| K-15 | Data for some Figma cards is not loaded yet (My Groups live card, Home greeting/rank, Profile passport). | Screens 05, 12, 42 cannot match exactly until a read-only overview RPC exists. | Add `my_groups_overview` with tests. |
+| K-16 | Supabase built-in email only reaches members of the owner's Supabase organization and is rate-limited. | Friends cannot confirm sign-ups until the owner turns off confirmation for a test or adds free custom SMTP. | DEVICE_AND_LIVE_TEST_GUIDE §1. |
+| K-17 | Text scaling is capped at 1.6× app-wide (by design, so fixed elements stay usable). | Users with 2× system text get 1.6×. | Documented; reviewed with the accessibility matrix. |

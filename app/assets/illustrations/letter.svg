@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240" fill="none">
+  <rect x="10" y="10" width="180" height="220" rx="10" fill="#F4E7CE" stroke="#B99360" stroke-width="2"/>
+  <rect x="136" y="22" width="40" height="48" rx="3" fill="#FFF6E5" stroke="#923C35" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <polygon points="156,35 158.65,42.36 166.46,42.6 160.28,47.39 162.47,54.9 156,50.5 149.53,54.9 151.72,47.39 145.54,42.6 153.35,42.36" fill="#923C35"/>
+  <rect x="26" y="34" width="84" height="8" rx="4" fill="#923C35" fill-opacity="0.8"/>
+  <rect x="26" y="86" width="148" height="5" rx="2.5" fill="#48382C" fill-opacity="0.28"/><rect x="26" y="104" width="128" height="5" rx="2.5" fill="#48382C" fill-opacity="0.28"/><rect x="26" y="122" width="148" height="5" rx="2.5" fill="#48382C" fill-opacity="0.28"/><rect x="26" y="140" width="128" height="5" rx="2.5" fill="#48382C" fill-opacity="0.28"/><rect x="26" y="158" width="148" height="5" rx="2.5" fill="#48382C" fill-opacity="0.28"/>
+  <circle cx="152" cy="196" r="20" fill="#923C35"/><circle cx="152" cy="196" r="14" stroke="#B34246" stroke-width="2"/>
+  <polygon points="152,188 153.88,193.41 159.61,193.53 155.04,196.99 156.7,202.47 152,199.2 147.3,202.47 148.96,196.99 144.39,193.53 150.12,193.41" fill="#E7C68B"/></svg>

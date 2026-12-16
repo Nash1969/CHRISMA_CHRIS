@@ -1,0 +1,3 @@
+tags:
+  golden:
+    description: Pixel snapshots of components (regenerate with --update-goldens).

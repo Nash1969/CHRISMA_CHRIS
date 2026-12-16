@@ -1,0 +1,32 @@
+{
+  "compact": {
+    "$type": "dimension",
+    "width": "360px",
+    "height": "800px",
+    "label": "Compact mobile"
+  },
+  "mobile": {
+    "$type": "dimension",
+    "width": "390px",
+    "height": "844px",
+    "label": "Standard mobile"
+  },
+  "large": {
+    "$type": "dimension",
+    "width": "430px",
+    "height": "932px",
+    "label": "Large mobile"
+  },
+  "tablet": {
+    "$type": "dimension",
+    "width": "768px",
+    "height": "1024px",
+    "label": "Tablet"
+  },
+  "desktop": {
+    "$type": "dimension",
+    "width": "1440px",
+    "height": "1024px",
+    "label": "Desktop"
+  }
+}

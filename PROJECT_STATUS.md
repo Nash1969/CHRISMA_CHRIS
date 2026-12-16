@@ -1,0 +1,21 @@
+# Project status: CHRISMA CHRIS Phase 2 (Android)
+
+_Last updated: 2026-12-16 11:55 IST_
+
+Status words used here: **implemented** (code written), **verified** (ran and passed, with evidence), **not yet run**.
+
+| Area | State | Evidence |
+|------|-------|----------|
+| Environment (Windows PC) | Flutter 3.50.1 / Dart 3.14.0, Android SDK 37, NDK 28.2, Java 21, AVD `Medium_Phone_API_37.0`. Emulator acceleration check passed and the AVD boots. | reports/environment-check.log, reports/jobs/005-run.log |
+| Backend schema, RLS, engine | implemented, **verified** locally (PostgreSQL 16.16) and **deployed** to Supabase | 60/60 pytest, 43/43 pgTAP; hosted rollback smoke test SMOKE_OK |
+| Supabase project | **created and deployed**: `chrisma-chris` (ref jloqyxwakocmpkybxkjk), Mumbai ap-south-1, free plan, Postgres 17. 12 migrations applied; security/performance advisors reviewed | DEPLOYMENT notes below, TEST_RESULTS.md |
+| Production data | none: no users, no groups (smoke test runs in a rolled-back transaction) | hosted count query after smoke test: 0/0/0/0 |
+| Edge Functions | `delete-account` and `send-push` **deployed** (ACTIVE v1). Push stays off until the owner adds Firebase + dispatch secrets; not yet exercised from a device | DEVICE_AND_LIVE_TEST_GUIDE.md §5–6 |
+| Security review of the 35 player RPCs | **done**: each reviewed and attacked locally (9 tests) and on the hosted project (14/14 denied). One owner decision open (D-11) | documentation/SECURITY_REVIEW_RPC.md |
+| Flutter app | **compiles**; `flutter analyze` exit 0 (32 infos/deprecations, T-09); debug APK **built, installed and launched** on the emulator | reports/jobs/005-run.log |
+| App tests | **20/20 pass** in job 006 (the 8 earlier failures verified fixed) | reports/jobs/006-verify.log |
+| Android screenshots (44 + 38) | **82/82 captured** (job 006). Fidelity vs Figma: mostly simplified compositions, see SCREEN_FIDELITY_AUDIT.md. Job 007 verified: shell, components, Lottie backdrops, screens 02–04 now match Figma, capture errors fixed. Jobs 008/009 (screens 07–10, responsive/text-scale matrix, auth deep link) running | reports/screenshots/ |
+| Firebase / push | not configured | n/a |
+| Release signing / APK | not started (owner-run scripts) | n/a |
+
+See documentation/IMPLEMENTATION_CHECKLIST.md for item-level status and NEXT_STEPS.md for what happens next.

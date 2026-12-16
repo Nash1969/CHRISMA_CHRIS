@@ -1,0 +1,254 @@
+{
+  "Display/Large": {
+    "$type": "typography",
+    "key": "displayL",
+    "$value": {
+      "fontFamily": "Playfair Display",
+      "fontWeight": "Bold",
+      "fontSize": "40px",
+      "lineHeight": "48px",
+      "letterSpacing": "-0.4px",
+      "textTransform": "none"
+    }
+  },
+  "Display/Medium": {
+    "$type": "typography",
+    "key": "displayM",
+    "$value": {
+      "fontFamily": "Playfair Display",
+      "fontWeight": "Bold",
+      "fontSize": "32px",
+      "lineHeight": "40px",
+      "letterSpacing": "-0.3px",
+      "textTransform": "none"
+    }
+  },
+  "Display/Small": {
+    "$type": "typography",
+    "key": "displayS",
+    "$value": {
+      "fontFamily": "Playfair Display",
+      "fontWeight": "SemiBold",
+      "fontSize": "28px",
+      "lineHeight": "36px",
+      "letterSpacing": "-0.2px",
+      "textTransform": "none"
+    }
+  },
+  "Heading/1": {
+    "$type": "typography",
+    "key": "h1",
+    "$value": {
+      "fontFamily": "Playfair Display",
+      "fontWeight": "SemiBold",
+      "fontSize": "24px",
+      "lineHeight": "32px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Heading/2": {
+    "$type": "typography",
+    "key": "h2",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Bold",
+      "fontSize": "20px",
+      "lineHeight": "28px",
+      "letterSpacing": "-0.2px",
+      "textTransform": "none"
+    }
+  },
+  "Heading/3": {
+    "$type": "typography",
+    "key": "h3",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Bold",
+      "fontSize": "18px",
+      "lineHeight": "26px",
+      "letterSpacing": "-0.1px",
+      "textTransform": "none"
+    }
+  },
+  "Title/Large": {
+    "$type": "typography",
+    "key": "titleL",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "SemiBold",
+      "fontSize": "18px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Title/Medium": {
+    "$type": "typography",
+    "key": "titleM",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "SemiBold",
+      "fontSize": "16px",
+      "lineHeight": "22px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Title/Small": {
+    "$type": "typography",
+    "key": "titleS",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "SemiBold",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Body/Large": {
+    "$type": "typography",
+    "key": "bodyL",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Regular",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Body/Medium": {
+    "$type": "typography",
+    "key": "bodyM",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Regular",
+      "fontSize": "14px",
+      "lineHeight": "21px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Body/Small": {
+    "$type": "typography",
+    "key": "bodyS",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Regular",
+      "fontSize": "12px",
+      "lineHeight": "18px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  },
+  "Label/Large": {
+    "$type": "typography",
+    "key": "labelL",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "SemiBold",
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "letterSpacing": "0.2px",
+      "textTransform": "none"
+    }
+  },
+  "Label/Medium": {
+    "$type": "typography",
+    "key": "labelM",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "SemiBold",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "letterSpacing": "0.2px",
+      "textTransform": "none"
+    }
+  },
+  "Label/Small": {
+    "$type": "typography",
+    "key": "labelS",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Bold",
+      "fontSize": "11px",
+      "lineHeight": "14px",
+      "letterSpacing": "0.9px",
+      "textTransform": "uppercase"
+    }
+  },
+  "Caption": {
+    "$type": "typography",
+    "key": "caption",
+    "$value": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "Medium",
+      "fontSize": "11px",
+      "lineHeight": "15px",
+      "letterSpacing": "0.1px",
+      "textTransform": "none"
+    }
+  },
+  "Game/Secret Identity": {
+    "$type": "typography",
+    "key": "secret",
+    "$value": {
+      "fontFamily": "Cinzel",
+      "fontWeight": "Bold",
+      "fontSize": "22px",
+      "lineHeight": "28px",
+      "letterSpacing": "1.6px",
+      "textTransform": "none"
+    }
+  },
+  "Game/Secret Identity Small": {
+    "$type": "typography",
+    "key": "secretS",
+    "$value": {
+      "fontFamily": "Cinzel",
+      "fontWeight": "SemiBold",
+      "fontSize": "15px",
+      "lineHeight": "20px",
+      "letterSpacing": "1px",
+      "textTransform": "none"
+    }
+  },
+  "Game/Countdown": {
+    "$type": "typography",
+    "key": "countdown",
+    "$value": {
+      "fontFamily": "JetBrains Mono",
+      "fontWeight": "Bold",
+      "fontSize": "32px",
+      "lineHeight": "36px",
+      "letterSpacing": "-0.5px",
+      "textTransform": "none"
+    }
+  },
+  "Game/Score": {
+    "$type": "typography",
+    "key": "score",
+    "$value": {
+      "fontFamily": "JetBrains Mono",
+      "fontWeight": "Bold",
+      "fontSize": "24px",
+      "lineHeight": "28px",
+      "letterSpacing": "-0.3px",
+      "textTransform": "none"
+    }
+  },
+  "Game/Ranking": {
+    "$type": "typography",
+    "key": "ranking",
+    "$value": {
+      "fontFamily": "JetBrains Mono",
+      "fontWeight": "Bold",
+      "fontSize": "16px",
+      "lineHeight": "20px",
+      "letterSpacing": "0px",
+      "textTransform": "none"
+    }
+  }
+}

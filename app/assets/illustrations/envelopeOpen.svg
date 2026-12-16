@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="200" viewBox="0 0 220 200" fill="none">
+  <path d="M10 82L110 22L210 82Z" fill="#173C2E" stroke="#E7C68B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="10" y="80" width="200" height="110" rx="14" fill="#173C2E"/>
+  <rect x="34" y="44" width="152" height="112" rx="8" fill="#F4E7CE" stroke="#B99360" stroke-width="1.5"/>
+  <rect x="54" y="66" width="80" height="6" rx="3" fill="#48382C" fill-opacity="0.55"/><rect x="54" y="82" width="112" height="5" rx="2.5" fill="#48382C" fill-opacity="0.25"/><rect x="54" y="94" width="96" height="5" rx="2.5" fill="#48382C" fill-opacity="0.25"/>
+  <path d="M10 92L110 150L210 92V176C210 184 204 190 196 190H24C16 190 10 184 10 176Z" fill="#254B37" stroke="#E7C68B" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="110,165 111.76,169.57 116.66,169.84 112.85,172.93 114.11,177.66 110,175 105.89,177.66 107.15,172.93 103.34,169.84 108.24,169.57" fill="#E7C68B" fill-opacity="0.8"/></svg>

@@ -1,0 +1,29 @@
+{
+  "duration/instant": 100,
+  "duration/fast": 150,
+  "duration/base": 220,
+  "duration/slow": 300,
+  "easing/standard": [
+    0.2,
+    0,
+    0,
+    1
+  ],
+  "easing/emphasized": [
+    0.3,
+    0,
+    0,
+    1
+  ],
+  "easing/exit": [
+    0.4,
+    0,
+    1,
+    1
+  ],
+  "spring/restrained": {
+    "stiffness": 260,
+    "damping": 26,
+    "mass": 1
+  }
+}

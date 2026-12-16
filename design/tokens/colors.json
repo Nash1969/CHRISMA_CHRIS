@@ -1,0 +1,316 @@
+{
+  "palette": {
+    "midnight-green": {
+      "$type": "color",
+      "$value": "#091B15",
+      "$description": "Official palette"
+    },
+    "forest-green": {
+      "$type": "color",
+      "$value": "#173C2E",
+      "$description": "Official palette"
+    },
+    "emerald": {
+      "$type": "color",
+      "$value": "#254B37",
+      "$description": "Official palette"
+    },
+    "champagne-gold": {
+      "$type": "color",
+      "$value": "#E7C68B",
+      "$description": "Official palette"
+    },
+    "warm-ivory": {
+      "$type": "color",
+      "$value": "#FFF6E5",
+      "$description": "Official palette"
+    },
+    "christmas-red": {
+      "$type": "color",
+      "$value": "#B34246",
+      "$description": "Official palette"
+    },
+    "success-green": {
+      "$type": "color",
+      "$value": "#83BF91",
+      "$description": "Official palette"
+    },
+    "aurora-mint": {
+      "$type": "color",
+      "$value": "#76E5D1",
+      "$description": "Official palette"
+    },
+    "mystery-black": {
+      "$type": "color",
+      "$value": "#101012",
+      "$description": "Official palette"
+    },
+    "vintage-paper": {
+      "$type": "color",
+      "$value": "#F4E7CE",
+      "$description": "Official palette"
+    },
+    "muted-sage": {
+      "$type": "color",
+      "$value": "#BFD2C5",
+      "$description": "Official palette"
+    },
+    "achievement-gold": {
+      "$type": "color",
+      "$value": "#D4AF37",
+      "$description": "Official palette"
+    },
+    "aurora-midnight": {
+      "$type": "color",
+      "$value": "#080F25",
+      "$description": "Official palette"
+    },
+    "burgundy-ink": {
+      "$type": "color",
+      "$value": "#923C35",
+      "$description": "Official palette"
+    },
+    "paper-ink": {
+      "$type": "color",
+      "$value": "#48382C",
+      "$description": "Official palette"
+    },
+    "vintage-border": {
+      "$type": "color",
+      "$value": "#B99360",
+      "$description": "Official palette"
+    },
+    "mystery-surface": {
+      "$type": "color",
+      "$value": "#1C1C21",
+      "$description": "Derived: Card surface on Mystery Black"
+    },
+    "mystery-elevated": {
+      "$type": "color",
+      "$value": "#27272E",
+      "$description": "Derived: Raised surface on Mystery Black"
+    },
+    "paper-light": {
+      "$type": "color",
+      "$value": "#FBF4E6",
+      "$description": "Derived: Raised stationery surface"
+    },
+    "forest-line": {
+      "$type": "color",
+      "$value": "#2F5A46",
+      "$description": "Derived: Hairline borders on dark green"
+    },
+    "holly-red-light": {
+      "$type": "color",
+      "$value": "#F08A8D",
+      "$description": "Derived: Error text on dark backgrounds (Christmas Red fails AA as text there)"
+    },
+    "sage-dim": {
+      "$type": "color",
+      "$value": "#8FA898",
+      "$description": "Derived: Muted text on dark (6.9:1 on Midnight Green)"
+    },
+    "disabled-green": {
+      "$type": "color",
+      "$value": "#5E7A6B",
+      "$description": "Derived: Disabled foreground on dark"
+    }
+  },
+  "semantic": {
+    "background/default": {
+      "$type": "color",
+      "$value": "{palette.midnight-green}",
+      "$resolved": "#091B15"
+    },
+    "background/mystery": {
+      "$type": "color",
+      "$value": "{palette.mystery-black}",
+      "$resolved": "#101012"
+    },
+    "background/aurora": {
+      "$type": "color",
+      "$value": "{palette.aurora-midnight}",
+      "$resolved": "#080F25"
+    },
+    "background/paper": {
+      "$type": "color",
+      "$value": "{palette.vintage-paper}",
+      "$resolved": "#F4E7CE"
+    },
+    "surface/default": {
+      "$type": "color",
+      "$value": "{palette.forest-green}",
+      "$resolved": "#173C2E"
+    },
+    "surface/elevated": {
+      "$type": "color",
+      "$value": "{palette.emerald}",
+      "$resolved": "#254B37"
+    },
+    "surface/mystery": {
+      "$type": "color",
+      "$value": "{palette.mystery-surface}",
+      "$resolved": "#1C1C21"
+    },
+    "surface/mystery-elevated": {
+      "$type": "color",
+      "$value": "{palette.mystery-elevated}",
+      "$resolved": "#27272E"
+    },
+    "surface/paper": {
+      "$type": "color",
+      "$value": "{palette.paper-light}",
+      "$resolved": "#FBF4E6"
+    },
+    "surface/celebration": {
+      "$type": "color",
+      "$value": "{palette.aurora-midnight}",
+      "$resolved": "#080F25"
+    },
+    "text/primary": {
+      "$type": "color",
+      "$value": "{palette.warm-ivory}",
+      "$resolved": "#FFF6E5"
+    },
+    "text/secondary": {
+      "$type": "color",
+      "$value": "{palette.muted-sage}",
+      "$resolved": "#BFD2C5"
+    },
+    "text/muted": {
+      "$type": "color",
+      "$value": "{palette.sage-dim}",
+      "$resolved": "#8FA898"
+    },
+    "text/accent": {
+      "$type": "color",
+      "$value": "{palette.champagne-gold}",
+      "$resolved": "#E7C68B"
+    },
+    "text/on-action": {
+      "$type": "color",
+      "$value": "{palette.midnight-green}",
+      "$resolved": "#091B15"
+    },
+    "text/on-paper": {
+      "$type": "color",
+      "$value": "{palette.paper-ink}",
+      "$resolved": "#48382C"
+    },
+    "text/on-paper-accent": {
+      "$type": "color",
+      "$value": "{palette.burgundy-ink}",
+      "$resolved": "#923C35"
+    },
+    "text/disabled": {
+      "$type": "color",
+      "$value": "{palette.disabled-green}",
+      "$resolved": "#5E7A6B"
+    },
+    "action/primary": {
+      "$type": "color",
+      "$value": "{palette.champagne-gold}",
+      "$resolved": "#E7C68B"
+    },
+    "action/secondary": {
+      "$type": "color",
+      "$value": "{palette.emerald}",
+      "$resolved": "#254B37"
+    },
+    "action/destructive": {
+      "$type": "color",
+      "$value": "{palette.christmas-red}",
+      "$resolved": "#B34246"
+    },
+    "action/disabled": {
+      "$type": "color",
+      "$value": "{palette.forest-green}",
+      "$resolved": "#173C2E"
+    },
+    "border/default": {
+      "$type": "color",
+      "$value": "{palette.forest-line}",
+      "$resolved": "#2F5A46"
+    },
+    "border/strong": {
+      "$type": "color",
+      "$value": "{palette.champagne-gold}",
+      "$resolved": "#E7C68B"
+    },
+    "border/paper": {
+      "$type": "color",
+      "$value": "{palette.vintage-border}",
+      "$resolved": "#B99360"
+    },
+    "border/mystery": {
+      "$type": "color",
+      "$value": "{palette.mystery-elevated}",
+      "$resolved": "#27272E"
+    },
+    "focus/ring": {
+      "$type": "color",
+      "$value": "{palette.aurora-mint}",
+      "$resolved": "#76E5D1"
+    },
+    "status/success": {
+      "$type": "color",
+      "$value": "{palette.success-green}",
+      "$resolved": "#83BF91"
+    },
+    "status/warning": {
+      "$type": "color",
+      "$value": "{palette.achievement-gold}",
+      "$resolved": "#D4AF37"
+    },
+    "status/error": {
+      "$type": "color",
+      "$value": "{palette.holly-red-light}",
+      "$resolved": "#F08A8D"
+    },
+    "status/error-strong": {
+      "$type": "color",
+      "$value": "{palette.christmas-red}",
+      "$resolved": "#B34246"
+    },
+    "status/info": {
+      "$type": "color",
+      "$value": "{palette.aurora-mint}",
+      "$resolved": "#76E5D1"
+    },
+    "accent/gold": {
+      "$type": "color",
+      "$value": "{palette.champagne-gold}",
+      "$resolved": "#E7C68B"
+    },
+    "accent/achievement": {
+      "$type": "color",
+      "$value": "{palette.achievement-gold}",
+      "$resolved": "#D4AF37"
+    },
+    "accent/mint": {
+      "$type": "color",
+      "$value": "{palette.aurora-mint}",
+      "$resolved": "#76E5D1"
+    },
+    "accent/seal": {
+      "$type": "color",
+      "$value": "{palette.burgundy-ink}",
+      "$resolved": "#923C35"
+    },
+    "accent/red": {
+      "$type": "color",
+      "$value": "{palette.christmas-red}",
+      "$resolved": "#B34246"
+    },
+    "accent/ivory": {
+      "$type": "color",
+      "$value": "{palette.warm-ivory}",
+      "$resolved": "#FFF6E5"
+    },
+    "accent/black": {
+      "$type": "color",
+      "$value": "{palette.mystery-black}",
+      "$resolved": "#101012"
+    }
+  }
+}

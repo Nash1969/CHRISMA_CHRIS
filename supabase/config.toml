@@ -1,0 +1,22 @@
+# Supabase CLI project config (used by `supabase link` / `supabase db push` / `supabase functions deploy`).
+# project_id is set by `supabase link --project-ref <ref>`; no secrets belong in this file.
+project_id = "chrisma-chris"
+
+[api]
+schemas = ["public"]
+max_rows = 1000
+
+[auth]
+site_url = "https://chrismachris.app"
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[functions.send-push]
+verify_jwt = false   # protected by the x-dispatch-secret header instead (called by pg_cron, not by users)
+
+[functions.delete-account]
+verify_jwt = false  # the function verifies the caller itself with auth.getUser (works with new JWT signing keys)

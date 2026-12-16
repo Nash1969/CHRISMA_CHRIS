@@ -1,0 +1,47 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+app/env/*.json
+!app/env/dev.example.json
+firebase/*.json
+!firebase/README.md
+supabase/.temp/
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/google-services.json
+**/service-account*.json
+**/*service-account*.json
+
+# Flutter, Dart, Android, and IDE output
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.dart_tool/
+**/.gradle/
+**/build/
+app/android/local.properties
+app/android/gradlew
+app/android/gradlew.bat
+app/android/gradle/wrapper/gradle-wrapper.jar
+**/*.iml
+.idea/
+.vscode/
+app/android/captures/
+
+# Local build jobs, logs, and release binaries
+jobs/
+inbox/
+reports/jobs/
+reports/perf/
+releases/*.apk
+releases/*.aab
+*.log
+*.dmp
+*.hprof
