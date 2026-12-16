@@ -69,3 +69,11 @@ exclusive push-queue claims: **all pass**.
 | Screenshots 44 + 38 (job 006) | **82/82 captured on the emulator**, no framework exceptions logged. Compared with Figma: see SCREEN_FIDELITY_AUDIT.md (most screens are simplified compositions; 4 wrong captures, 2 rendering defects) | reports/screenshots/, reports/jobs/006-verify.log |
 | Job 007 (shell, components, Lottie backdrops, screens 01–04) | analyze exit 0 (34 infos; 1 const lint fixed after), goldens 2/2 regenerated and inspected, tests **20/20**, debug APK built + installed, **82/82 screenshots**. Verified visually: Welcome/Login/Registration match Figma; back buttons, theme decorations, button types, segmented control, Assigned-tab link, offline saved view, loading and tied-rank captures fixed | reports/jobs/007-verify.log, reports/screenshots |
 | Job 008 (auth deep link, screens 07/08, responsive + text-scale matrix) | running | — |
+
+## MVP private debug APK (2026-12-16)
+
+Checkpoint bf5efe1. Direct Flutter build with the ignored public client config succeeded after runner job 015 failed. No application or database changes. All 41 Flutter tests passed, including demo route and state checks. Logs in reports/mvp-{build,test,analyze}.log. The earlier responsive matrix remains unresolved and was excluded.
+
+Verified releases/CHRISMA_CHRIS_v1.0.0_MVP.apk (1.0.0+1, min API 26, debug, v2 signature) by adb install -r on emulator-5554. Cold launch succeeded and Create account appeared. Android resolved the auth callback. Supabase Auth settings showed email signup enabled with confirmation required. The unsigned-in user endpoint returned 401. Live registration, confirmation, login, multiplayer and scheduled round changes still require a live session. No production data created.
+
+SHA-256 8C6B74A6FE341ACF38412209C59BB2F7FF19B0018C61FF2D6DE2CC18FC8EB57F
