@@ -7,8 +7,8 @@ Source of truth: Phase 1 Figma screen list. Status: **Implemented** = Dart scree
 |---|---|---|---|---|---|
 | 01 | Splash Screen | `/ · SplashScreen` | features/onboarding/onboarding_screens.dart | Implemented | pending |
 | 02 | Welcome Screen | `/welcome · WelcomeScreen` | features/onboarding/onboarding_screens.dart | Implemented | pending |
-| 03 | Login Screen | `/login · LoginScreen` | features/onboarding/onboarding_screens.dart | Implemented | pending |
-| 04 | Registration Screen | `/register · RegisterScreen` | features/onboarding/onboarding_screens.dart | Implemented | pending |
+| 03 | Login Screen | Removed | Superseded by name-only Welcome | Retired by owner | n/a |
+| 04 | Registration Screen | Removed | Superseded by name-only Welcome | Retired by owner | n/a |
 | 05 | My Groups | `/groups · MyGroupsScreen` | features/groups/group_screens.dart | Implemented | pending |
 | 06 | Create Group | `/groups/create · CreateGroupScreen` | features/groups/group_screens.dart | Implemented | pending |
 | 07 | Join Group | `/join · JoinGroupScreen` | features/groups/group_screens.dart | Implemented | pending |

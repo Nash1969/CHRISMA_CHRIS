@@ -1,47 +1,21 @@
-# Device testing, first registration and live multiplayer test
+# Device testing and live multiplayer
 
-Project: Supabase `chrisma-chris` (ref `jloqyxwakocmpkybxkjk`, Mumbai). App id `com.chrismachris.game`.
-Nothing here needs a paid service. Steps marked **(you)** need your Supabase dashboard login or your phone.
-Claude never sees passwords, service keys or secrets.
+## 1. Hosted authentication
 
----
+Anonymous sign-ins are enabled for the CHRISMA CHRIS project. No email sender or password is needed.
+The project allows 30 anonymous sign-ins per IP per hour. Friends on shared Wi-Fi can hit this together.
+Keep existing sessions. Avoid repeated resets. Monitor the quota and abuse before broader distribution.
 
-## 1. One-time dashboard settings **(you, about 3 minutes)**
+## 2. Your first player
 
-1. **Redirect URL for email links.** Supabase Dashboard → project *chrisma-chris* → **Authentication → URL Configuration**
-   → *Redirect URLs* → **Add URL** → `com.chrismachris.game://auth-callback` → Save.
-   This lets the "confirm your email" and "reset password" links return to the app. The app build that contains this
-   link handler is the one after job 007.
-2. **Who can receive sign-up emails.** Supabase's built-in email sender only delivers to members of your Supabase
-   organization and is heavily rate-limited (a few emails per hour). So:
-   - **Your own first account:** works as it is, if you sign up with the email address you use for Supabase.
-   - **Friends in a live test:** pick one option (both free):
-     - **A (simplest for a test):** Authentication → *Sign In / Providers* → *Email* → turn **off** "Confirm email"
-       for the test period, then turn it back on afterwards. Trade-off: unverified addresses can sign up while it is off.
-     - **B (recommended before real use):** connect a free custom SMTP sender (for example a free transactional-email
-       plan) under Authentication → *Emails* → *SMTP Settings*. You enter the SMTP password in the dashboard yourself.
-   Tell Claude which option you chose. Claude will not change Auth settings for you.
+1. Install the configured Android debug APK. A demo banner indicates a build without backend configuration.
+2. After the Christmas splash, enter your full name and tap **Let's Play**. Your name is visible to group members.
+3. Open **My Groups**, create or join a group, close the app and reopen it. Check that your groups and name are still there.
+4. If a session is temporarily unavailable, reconnect and reopen the app. Do not reset to troubleshoot connectivity.
 
-## 2. Your first account registration **(you)**
-
-Use the debug app built from `app/env/dev.json`. That file points to the hosted project with the publishable key only;
-in demo mode the app shows a "Demo data" strip, and the real-backend app does not.
-
-1. Open **CHRISMA CHRIS** on the emulator (or your phone, see section 3). Wait for the splash → **Create account**.
-2. Enter your **full name** (shown to friends on leaderboards) and the **email you use for Supabase**. Choose a new
-   password of at least 8 characters (not reused), type it twice, tick **"I agree to keep tasks kind, safe and free"**,
-   then tap **Create account**.
-3. The app says to confirm your email. Open the email "Confirm your signup" and tap the link.
-   - On the phone or emulator where the app is installed, the link reopens the app and signs you in.
-   - If you open it on your PC, the email is still confirmed. The browser may then show an error page for the app
-     link, which is expected. Go back to the app → **I already have an account** → log in.
-4. You land on **My Groups** with "No groups yet". That is the expected first screen.
-5. Reply to Claude **"registered"**. Claude will then run read-only checks on the hosted database (one profile row
-   exists, your email is not readable by other users, no test data) and record the result in TEST_RESULTS.md.
-   Claude will not read or print your email address.
-
-Forgot your password? Login → enter the email → **Forgot password?** → open the email link on the device with the app →
-**Choose a new password**.
+**Profile > Reset local identity** forgets the player on this phone after confirmation. It does not delete server data.
+Uninstalling, clearing data or losing the encrypted session may permanently prevent access. Names cannot restore a player.
+Install upgrades over the existing app with the same signing certificate.
 
 ## 3. Running on a real Android phone **(you)**
 
@@ -59,7 +33,7 @@ Use real people who agreed to take part. Automated tests use fictional players o
 | Step | Who | Expected result | Evidence Claude records |
 |---|---|---|---|
 | 1 | You: **Create group** → schedule starting in ~15 min, **Hours per round = 1** (the minimum), 2–3 rounds, Grand Reveal right after the last round | Lobby shows an invitation code | group row exists, status `scheduled` |
-| 2 | Friends: install the APK, register (section 1 option A or B), **Join a group** with the code | Lobby list grows; approval requests appear if approval is on | members count |
+| 2 | Friends: install the APK, enter a name and tap **Let's Play**, **Join a group** with the code | Lobby list grows; approval requests appear if approval is on | members count |
 | 3 | Start time passes (nobody needs to be online) | Everyone sees **New round** → secret name → Chris Child | `rounds.status=active`, one assignment per player |
 | 4 | Each Chris sends a task; child accepts, submits proof (text/photo), Chris approves | Points appear for the child only after approval | ledger rows = approvals |
 | 5 | Chat both ways in a pair conversation; try **Report** on one message | Messages arrive live; the organizer sees the report without the author's name | report row, no author id exposed |

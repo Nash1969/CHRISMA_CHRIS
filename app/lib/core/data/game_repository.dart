@@ -8,12 +8,8 @@ abstract interface class GameRepository {
   // ── auth ──
   String? get currentUserId;
   Stream<String?> authChanges();
-  Future<void> signIn({required String email, required String password});
-  Future<void> signUp({required String displayName, required String email, required String password});
-  Future<void> sendPasswordReset(String email);
-  /// Fires when the user opened a password-reset email link and must choose a new password.
-  Stream<void> passwordRecoveries();
-  Future<void> updatePassword(String password);
+  bool get hasSavedIdentity;
+  Future<void> startPlaying(String displayName);
   Future<void> signOut();
   Future<void> deleteAccount();
 
@@ -44,7 +40,7 @@ abstract interface class GameRepository {
   Future<void> submitTask({required String groupId, required String taskId, String? note, List<EvidenceUpload> files = const []});
   Future<void> reviewTask(String taskId, {required bool approve, String? feedback});
   Future<String> evidenceUrl(String path);
-  Future<({int attemptNo, int attemptsLeft})> submitGuess(String roundId, String guessedUserId);
+  Future<({int attemptNo, int attemptsLeft})> submitGuess(String roundId, String guessedUserId, {int attempt = 1});
   Future<List<Person>> roundMembers(String roundId);
 
   // ── scores ──
@@ -67,6 +63,8 @@ abstract interface class GameRepository {
   Future<String> createInvitation(String groupId);
   Future<void> revokeInvitation(String invitationId);
   Future<void> updateGroup(String groupId, {String? name, String? description, DateTime? startsAt, DateTime? revealAt, GroupSettings? settings});
+  Future<void> deleteGroup(String groupId);
+  Future<bool> groupAccessible(String groupId);
   Future<void> startGame(String groupId);
   Future<void> pauseGame(String groupId);
   Future<void> resumeGame(String groupId);

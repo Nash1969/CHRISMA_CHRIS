@@ -60,7 +60,33 @@ void main() {
     final (_, router, repo) = await pumpApp(tester);
     await repo.signOut();
     await go(tester, router, '/g/$gid');
-    expect(find.text('Create account'), findsOneWidget);
+    expect(find.text("Let's Play"), findsOneWidget);
+    expect(find.text('Create account'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('Name only starts play and returns to My Groups', (tester) async {
+    final (_, router, repo) = await pumpApp(tester);
+    await repo.signOut();
+    await go(tester, router, '/welcome');
+    await tester.enterText(find.byType(TextField), '  Winter Player  ');
+    await tester.pump();
+    await tester.tap(find.text("Let's Play"));
+    await settle(tester);
+    expect(repo.currentUserId, isNotNull);
+    expect(find.text('My Groups'), findsOneWidget);
+    await tester.tap(find.byTooltip('Profile'));
+    await settle(tester);
+    expect(find.text('Winter Player'), findsOneWidget);
+    await tester.ensureVisible(find.text('Reset local identity'));
+    await tester.tap(find.text('Reset local identity'));
+    await settle(tester);
+    expect(find.text('Forget this player?'), findsOneWidget);
+    expect(repo.currentUserId, isNotNull);
+    await tester.tap(find.text('Forget player'));
+    await settle(tester);
+    expect(repo.currentUserId, isNull);
+    expect(find.text("Let's Play"), findsOneWidget);
   });
 
   testWidgets('Tablet layout uses a navigation rail', (tester) async {

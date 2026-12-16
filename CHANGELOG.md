@@ -1,6 +1,27 @@
-# Changelog
+# CHRISMA CHRIS changes
 
-## [Unreleased] - 1.0.0+1 (in progress)
+## 1.0.3+4 (2026-12-16)
+
+Private Android debug build. Install over 1.0.2 without uninstalling or clearing app storage.
+
+- Fixed a Guess Who navigation loop that stacked result screens and sealing animations.
+- Added a loading state, duplicate tap protection, attempt-specific retries and readback after a lost response. Guesses remain sealed until reveal.
+- Added permanent owner-only deletion under Group settings with exact DELETE confirmation. Removed groups leave the active screen and local group caches after access is checked.
+- Added migration 20261216001300, retained security audit records and scheduled evidence cleanup through the Storage API.
+- Preserved name-only onboarding, anonymous sessions, invitation codes, multiplayer, leaderboard, guessing, 10 task points, 5 guess points and one attempt per round.
+
+See [verification results](documentation/TEST_RESULTS.md) for scope and limitations.
+
+## 1.0.2+3
+
+Introduced name-only onboarding and encrypted anonymous session persistence.
+
+## 1.0.1+2
+
+Improved feedback for registration failures in the earlier email-based flow.
+
+## 1.0.0+1
+
 ### Added
 - Supabase backend: 29-table schema, forced RLS, server-authoritative game engine (allocation, rounds, tasks, guesses,
   reveals, ledger, achievements), messaging, moderation, notifications queue, storage policies, pg_cron scheduler.

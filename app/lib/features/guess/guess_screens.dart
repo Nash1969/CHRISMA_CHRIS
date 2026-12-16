@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/models.dart';
+import '../../core/data/app_exception.dart';
+import '../../core/theme/app_theme_extensions.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -32,6 +34,13 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
   @override
   Widget build(BuildContext context) {
     final view = ref.watch(roundViewProvider(_key(widget.groupId, widget.roundId)));
+    final current = view.valueOrNull;
+    final child = current?.asChild;
+    // Rendering restored state must never mutate the navigator, including while offstage.
+    if (child != null && (child.revealed || child.guess.attemptsLeft == 0 ||
+        !child.guess.enabled || current!.group.status != GroupStatus.active)) {
+      return GuessResultScreen(groupId: widget.groupId, roundId: widget.roundId);
+    }
     return CcScaffold(
       title: 'Guess Who',
       backdrop: BackdropTone.mystery,
@@ -41,15 +50,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
         if (c == null || r == null) {
           return const CcEmptyState(illustration: 'mask', title: 'Nobody to guess', body: 'You don’t have a Chris in this round.');
         }
-        if (c.revealed || c.guess.attemptsLeft == 0 || !c.guess.enabled || v.group.status != GroupStatus.active) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) context.pushReplacement('/g/${widget.groupId}/guess/result?round=${r.id}');
-          });
-          return const SkeletonList(count: 2);
-        }
         final members = ref.watch(roundMembersProvider(r.id));
         final me = ref.read(repositoryProvider).currentUserId;
-        return Column(children: [
+        return LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
+          child: SizedBox(height: constraints.maxHeight.clamp(610.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4), double.infinity).toDouble(),
+          child: Column(children: [
           const Gap(8),
           SecretNameCard(alias: c.chrisAlias, caption: 'Who is your Round ${r.roundNo} Chris?'),
           const Gap(12),
@@ -79,9 +84,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
             child: CcButton('Continue', icon: 'fingerprint', onPressed: _picked == null
                 ? null
-                : () => context.push('/g/${widget.groupId}/guess/confirm?round=${r.id}&user=$_picked')),
+                : () => context.pushReplacement('/g/${widget.groupId}/guess/confirm?round=${r.id}&user=$_picked')),
           ),
-        ]);
+        ]))));
       }),
     );
   }
@@ -97,44 +102,111 @@ class GuessConfirmScreen extends ConsumerStatefulWidget {
 
 class _GuessConfirmScreenState extends ConsumerState<GuessConfirmScreen> {
   bool _busy = false;
+  bool _leaving = false;
+  int? _attempt;
+  String? _error;
+
+  void _choose() {
+    if (_busy || _leaving) return;
+    _leaving = true;
+    context.pushReplacement('/g/${widget.groupId}/guess?round=${widget.roundId}');
+  }
+
+  Future<void> _seal(int attempt) async {
+    if (_busy || _leaving) return;
+    final repo = ref.read(repositoryProvider);
+    final key = _key(widget.groupId, widget.roundId);
+    _attempt ??= attempt;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    var fresh = false;
+    try {
+      await repo.submitGuess(widget.roundId, widget.userId, attempt: _attempt!);
+      fresh = true;
+    } catch (error) {
+      // A timeout can happen after the transaction commits. Read back before offering a retry.
+      try {
+        final now = await repo.roundView(widget.groupId, roundId: widget.roundId)
+            .timeout(const Duration(seconds: 8));
+        if (now.fromCache || (now.asChild?.guess.attemptsUsed ?? 0) < _attempt!) rethrow;
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _busy = false;
+            _error = error is AppException && !error.isNetwork
+                ? error.message : 'Could not confirm your guess. Check your connection, then try again.';
+          });
+        }
+        return;
+      }
+    }
+    if (!mounted || _leaving) return;
+    _leaving = true;
+    ref.invalidate(roundViewProvider(key));
+    ref.invalidate(roundViewProvider(_key(widget.groupId, null)));
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    context.pushReplacement('/g/${widget.groupId}/guess/result?round=${widget.roundId}&fresh=${fresh ? 1 : 0}');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final people = ref.watch(roundMembersProvider(widget.roundId)).valueOrNull;
-    final p = people?.where((x) => x.id == widget.userId).firstOrNull;
-    final v = ref.watch(roundViewProvider(_key(widget.groupId, null))).valueOrNull;
-    return CcScaffold(
+    final members = ref.watch(roundMembersProvider(widget.roundId));
+    final key = _key(widget.groupId, widget.roundId);
+    final view = ref.watch(roundViewProvider(key));
+    final p = members.valueOrNull?.where((x) => x.id == widget.userId).firstOrNull;
+    final child = view.valueOrNull?.asChild;
+    if (!_busy && child != null && (child.revealed || child.guess.attemptsLeft == 0)) {
+      return GuessResultScreen(groupId: widget.groupId, roundId: widget.roundId);
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) { if (!popped) _choose(); },
+      child: CcScaffold(
       title: 'Confirm your guess',
       backdrop: BackdropTone.mystery,
-      body: p == null
+      onBack: _choose,
+      body: members.hasError || view.hasError
+          ? CcErrorState(members.error ?? view.error!, onRetry: () {
+              ref.invalidate(roundMembersProvider(widget.roundId));
+              ref.invalidate(roundViewProvider(key));
+            })
+          : members.isLoading || view.isLoading
           ? const SkeletonList(count: 2)
-          : Column(children: [
-              const Spacer(),
-              const AppLottie('guess-stamp', size: 160),
+          : p == null || child == null
+          ? const CcEmptyState(illustration: 'mask', title: 'Player unavailable', body: 'Return to the game and check this round.')
+          : _CenteredPage(children: [
+              const Illustration('envelopeSealed', size: 108),
               const Gap(8),
               Text('You think your Chris is', style: AppTypography.bodyL.copyWith(color: AppColors.textSecondary)),
               const Gap(12),
-              CcAvatar(p, size: 96, ring: AppColors.focusRing),
+              CcAvatar(p, size: 88, ring: AppColors.focusRing),
               const Gap(10),
-              Text(p.displayName, style: AppTypography.h1),
-              if (v?.asChild != null) Text('behind “${v!.asChild!.chrisAlias}”', style: AppTypography.secretS.copyWith(color: AppColors.textAccent)),
+              Text(p.displayName, style: AppTypography.h1, textAlign: TextAlign.center),
+              Text('behind \u201c${child.chrisAlias}\u201d', textAlign: TextAlign.center, style: AppTypography.secretS.copyWith(color: AppColors.textAccent)),
               const Gap(16),
-              const CcBanner(BannerKind.info, 'You won’t see if you’re right until the Chris is revealed. A correct final guess earns points then.'),
-              const Spacer(),
-              CcButton('Seal my guess', icon: 'lock', loading: _busy, onPressed: () async {
-                setState(() => _busy = true);
-                final ok = await runAction(context, () => ref.read(repositoryProvider).submitGuess(widget.roundId, widget.userId));
-                if (mounted) setState(() => _busy = false);
-                if (ok && context.mounted) {
-                  ref.invalidate(roundViewProvider(_key(widget.groupId, null)));
-                  context.pushReplacement('/g/${widget.groupId}/guess/result?round=${widget.roundId}&fresh=1');
-                }
-              }),
+              const CcBanner(BannerKind.info, 'Your guess stays sealed until your Chris is revealed. A correct final guess earns points then.'),
+              if (_error != null) ...[const Gap(12), CcBanner(BannerKind.error, _error!)],
+              const Gap(20),
+              CcButton('Seal my guess', icon: 'lock', loading: _busy,
+                  onPressed: _busy ? null : () => _seal(child.guess.attemptsUsed + 1)),
               const Gap(8),
-              CcButton('Choose someone else', variant: BtnVariant.ghost, onPressed: () => context.pop()),
-              const Gap(16),
+              CcButton('Choose someone else', variant: BtnVariant.ghost, onPressed: _busy ? null : _choose),
             ]),
-    );
+    ));
   }
+}
+
+class _CenteredPage extends StatelessWidget {
+  const _CenteredPage({required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (_, box) => SingleChildScrollView(
+    child: ConstrainedBox(constraints: BoxConstraints(minHeight: box.maxHeight, minWidth: box.maxWidth),
+      child: Padding(padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: children))),
+  ));
 }
 
 /// 28 Guess Result (+ States · Guess available, locked, pending result, correct, incorrect, deadline expired, already revealed).
@@ -149,8 +221,9 @@ class GuessResultScreen extends ConsumerWidget {
     final view = ref.watch(roundViewProvider(_key(groupId, roundId)));
     return CcScaffold(
       title: 'Guess Who',
+      showBack: false,
       backdrop: BackdropTone.mystery,
-      body: AsyncView(view, builder: (v) {
+      body: AsyncView(view, onRetry: () => ref.invalidate(roundViewProvider(_key(groupId, roundId))), builder: (v) {
         final c = v.asChild;
         if (c == null) return const CcEmptyState(illustration: 'mask', title: 'Nobody to guess', body: 'You don’t have a Chris in this round.');
         final g = c.guess;
@@ -181,7 +254,7 @@ class GuessResultScreen extends ConsumerWidget {
         }
         if (g.attemptsUsed > 0) {
           return _Result(
-            lottie: fresh ? 'guess-stamp' : null,
+            seal: fresh,
             illustration: 'envelopeSealed',
             stamp: const Stamp('Sealed', color: AppColors.accentGold),
             title: fresh ? 'Guess sealed' : 'Result pending',
@@ -210,26 +283,40 @@ class GuessResultScreen extends ConsumerWidget {
 }
 
 class _Result extends StatelessWidget {
-  const _Result({this.lottie, this.illustration, this.stamp, required this.title, required this.body, this.person, this.action, this.onAction});
+  const _Result({this.seal = false, this.lottie, this.illustration, this.stamp, required this.title, required this.body, this.person, this.action, this.onAction});
+  final bool seal;
   final String? lottie, illustration, action;
   final Widget? stamp;
   final String title, body;
   final Person? person;
   final VoidCallback? onAction;
   @override
-  Widget build(BuildContext context) => Column(children: [
-        const Spacer(),
+  Widget build(BuildContext context) => _CenteredPage(children: [
         if (lottie != null) AppLottie(lottie!, size: 200) else if (illustration != null) Illustration(illustration!, size: 140),
         if (person != null) ...[const Gap(8), CcAvatar(person!, size: 88, ring: AppColors.accentMint)],
-        if (stamp != null) ...[const Gap(16), stamp!],
+        if (stamp != null) ...[
+          const Gap(16),
+          if (seal && !context.reduceMotion)
+            TweenAnimationBuilder<double>(tween: Tween(begin: 1.25, end: 1), duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutBack, child: stamp,
+              builder: (_, value, child) => Transform.scale(scale: value, child: child))
+          else stamp!,
+        ],
         const Gap(16),
         Semantics(header: true, liveRegion: true, child: Text(title, style: AppTypography.displayS, textAlign: TextAlign.center)),
         const Gap(8),
         Text(body, style: AppTypography.bodyL.copyWith(color: AppColors.textSecondary), textAlign: TextAlign.center),
-        const Spacer(),
+        const Gap(24),
         if (action != null) CcButton(action!, onPressed: onAction),
         const Gap(8),
-        CcButton('Back', variant: BtnVariant.ghost, onPressed: () => Navigator.of(context).maybePop()),
+        CcButton('Back', variant: BtnVariant.ghost, onPressed: () {
+          final router = GoRouter.of(context);
+          if (router.canPop()) {
+            router.pop();
+          } else {
+            router.go('/g/${GoRouterState.of(context).pathParameters['gid']}');
+          }
+        }),
         const Gap(16),
       ]);
 }

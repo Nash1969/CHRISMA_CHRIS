@@ -4,9 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Keeps the Supabase session (refresh token) in Android Keystore-backed encrypted storage
 /// instead of plain SharedPreferences.
 class SecureSessionStorage extends LocalStorage {
-  SecureSessionStorage();
 
-  static const _key = 'chrisma.supabase.session';
+  SecureSessionStorage() : _key = 'chrisma.supabase.session';
+  SecureSessionStorage.forTesting() : _key = 'chrisma.test.session';
+  final String _key;
   final _store = const FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true));
 
   @override

@@ -30,9 +30,17 @@ Status values: **Proposed (unapproved)** = implemented as a default behind setti
 | T-13 | The splash screen only navigates if the app is still on `/`; a deep link or notification tap that already moved on is never overridden. | Decided (bug fix) | `SplashScreen` |
 | T-14 | Fixed-height bottom navigation clamps label text scale at 1.3× (as Material's NavigationBar does); all other text scales freely and screens scroll instead of overflowing. | Decided | `GroupShell`, `WelcomeScreen` |
 | D-11 | Should players who were removed by the organizer (or left) still read the group's leaderboard, their own past chats and the Grand Reveal? Current behaviour: yes (membership row of any status). Alternative: active members only. No hidden identity is exposed either way. | **Decided by owner 2026-12-16**: former members keep read-only access to the historical leaderboard, their own closed-round chats, tasks, submissions and evidence, their points and achievements, and the reveal of rounds they played (original policy). They lose the current round, future rounds, new tasks, messages and guesses, the group chat and all admin. Enforced in RLS and RPCs. | migration `20261216001200`, `test_removed_member.py` |
-| T-15 | Email links (confirm sign-up, reset password) return to the app via `com.chrismachris.game://auth-callback` (intent filter + `emailRedirectTo`/`redirectTo`); a reset link opens "Choose a new password". Owner adds the URL to Supabase Auth Redirect URLs. | Decided | AndroidManifest, `SupabaseGameRepository`, `main.dart` |
+| T-15 | Email links (confirm sign-up, reset password) return to the app via `com.chrismachris.game://auth-callback` (intent filter + `emailRedirectTo`/`redirectTo`); a reset link opens "Choose a new password". Owner adds the URL to Supabase Auth Redirect URLs. | Superseded by name-only onboarding | AndroidManifest, `SupabaseGameRepository`, `main.dart` |
 | T-16 | `delete-account` runs with the gateway JWT check off and verifies the caller in code with `auth.getUser` (compatible with Supabase's new JWT signing keys). `send-push` is protected by `x-dispatch-secret`. | Decided | Edge Functions, `config.toml` |
 | T-17 | Component fidelity: buttons follow Phase 1's five types (Primary, Secondary, Outline, Ghost = text only, Destructive), 58/52/48dp, no glow; Back is a 48dp ivory-6% circle; Segmented uses surface track + elevated gold-outlined selection; screens are ported from `src/screens/*.ts` 1:1. | Decided | `buttons.dart`, `scaffold.dart`, `forms.dart`, `spec.dart` |
 | T-18 | Phase 1 Lottie files keep their solid "Background" review layer on disk; the app hides it at runtime (`ValueDelegate.transformOpacity(['Background'], 0)`). | Decided | `AppLottie` |
-| T-19 | "Keep me signed in" (Login): when switched off, the next cold start signs the user out. | Decided (makes the Figma control functional) | `LoginScreen`, `SplashScreen` |
+| T-19 | "Keep me signed in" (Login): when switched off, the next cold start signs the user out. | Superseded by automatic session restoration | `LoginScreen`, `SplashScreen` |
 | D-12 | QR invitations: approved by the owner. The QR carries only the invitation code (no user data or keys); scanning fills the code and the backend validates it as usual. | Decided by owner 2026-12-16 | Lobby, Join Group |
+
+## Owner change for Android 1.0.2+3
+
+The welcome screen asks only for a full name. Supabase anonymous Auth supplies each player's authenticated UUID.
+Returning players use the existing encrypted session. Reset requires an explicit warning and confirmation.
+Email screens, email links and the optional sign-out on cold start are retired. The confirmed scoring defaults
+are enabled leaderboard and guessing, 10 task points, 5 guess points and one guess per round.
+This change does not approve other pending rule decisions.

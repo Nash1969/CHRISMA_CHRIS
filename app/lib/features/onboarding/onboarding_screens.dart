@@ -24,11 +24,6 @@ class SplashScreen extends ConsumerWidget {
       final router = GoRouter.of(context);
       if (router.routerDelegate.currentConfiguration.uri.path != '/') return;
       final repo = ref.read(repositoryProvider);
-      // "Keep me signed in" (Login screen): when it was switched off, a cold start ends the previous session.
-      if (repo.currentUserId != null && !(ref.read(prefsProvider).getBool(keepSignedInKey) ?? true)) {
-        await repo.signOut();
-      }
-      if (!context.mounted) return;
       context.go(repo.currentUserId != null ? '/groups' : '/welcome');
     }
 
@@ -62,28 +57,73 @@ class SplashScreen extends ConsumerWidget {
   }
 }
 
-/// Preference key for the Login screen's "Keep me signed in".
-const keepSignedInKey = 'keep_signed_in';
+const identityWarning = 'Uninstalling the app, clearing its data or losing this session may permanently cut off access to your groups and game history.';
 
-/// 02 Welcome Screen (Figma 02, theme midnight): hero art, headline, three pillars, free-forever note; sticky actions.
-class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, this.from});
-  final String? from;
+Future<void> resetPlayer(BuildContext context, WidgetRef ref) async {
+  final repo = ref.read(repositoryProvider);
+  final ok = await confirmAction(context, title: 'Forget this player?', confirm: 'Forget player',
+      body: 'This removes your identity from this phone. It does not delete your server data. You may permanently lose access to your groups and history. Your name cannot restore them.');
+  if (!ok || !context.mounted) return;
+  ref.invalidate(lastGroupProvider);
+  if (await runAction(context, repo.signOut) && context.mounted) context.go('/welcome');
+}
 
-  /// Carries a deep link (e.g. an invitation) through sign-up or sign-in.
-  String _with(String path) => from == null ? path : Uri(path: path, queryParameters: {'from': from}).toString();
+class WelcomeScreen extends ConsumerStatefulWidget {
+  const WelcomeScreen({super.key});
+  @override
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
+  final _name = TextEditingController();
+  bool _busy = false;
+  String? _error;
+  bool get _valid {
+    final length = _name.text.trim().runes.length;
+    return length >= 2 && length <= 40;
+  }
 
   @override
-  Widget build(BuildContext context) => CcScaffold(
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _play() async {
+    if (_busy || !_valid) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      // Router refresh follows the authenticated UUID and validates any pending invite.
+      await ref.read(repositoryProvider).startPlaying(_name.text);
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not connect. Check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locked = ref.watch(repositoryProvider).hasSavedIdentity;
+    return CcScaffold(
         showBack: false,
         bottom: BottomDock(children: [
-          CcButton('Create account', onPressed: () => context.push(_with('/register'))),
-          CcButton('I already have an account', variant: BtnVariant.ghost, onPressed: () => context.push(_with('/login'))),
+          if (_error != null) InfoBanner('alertCircle', _error!, tone: Tone.error),
+          if (locked)
+            CcButton('Reset local identity', variant: BtnVariant.ghost, onPressed: () => resetPlayer(context, ref))
+          else
+            CcButton("Let's Play", loading: _busy, onPressed: _valid && !_busy ? _play : null),
         ]),
         body: ListView(padding: const EdgeInsets.only(top: 8, bottom: 24), children: [
           FadeIn(
             child: Container(
-              height: 220,
+              height: 168,
               decoration: BoxDecoration(
                 color: AppColors.surfaceDefault,
                 borderRadius: BorderRadius.circular(28),
@@ -105,6 +145,16 @@ class WelcomeScreen extends StatelessWidget {
           Text('Secret identities, creative challenges and a Grand Reveal — made for classmates and close friends.',
               style: AppTypography.bodyL.copyWith(color: AppColors.textSecondary)),
           const Gap(24),
+          if (locked)
+            const InfoBanner('alertCircle', 'Your saved player is unavailable. Check your connection and reopen the app. Only reset if you want to start over.')
+          else
+            CcTextField(label: 'Full name', controller: _name, icon: 'profile', enabled: !_busy,
+                capitalization: TextCapitalization.words, maxLength: 40, textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}), onSubmitted: (_) => _play(),
+                helper: 'Visible to players in your group.'),
+          const Gap(12),
+          Text(identityWarning, style: AppTypography.bodyS.copyWith(color: AppColors.textSecondary)),
+          const Gap(18),
           const IconRow(icon: 'mask', title: 'A new secret name every round', meta: 'Assigned automatically — no one can pick or change theirs'),
           const Gap(4),
           const IconRow(icon: 'mail', title: 'Send playful tasks anonymously', meta: 'Creative, safe and free challenges for your Chris Child'),
@@ -114,215 +164,7 @@ class WelcomeScreen extends StatelessWidget {
           const HintLine('shieldCheck', 'Free forever. No payments, gifts or purchases — ever.', color: AppColors.statusSuccess),
         ]),
       );
-}
-
-String? _emailValidator(String? v) =>
-    v != null && RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()) ? null : 'Use a valid email address, e.g. name@college.edu';
-String? _passwordValidator(String? v) => v != null && v.length >= 8 ? null : 'At least 8 characters';
-
-/// 03 Login Screen (Figma 03): back bar, small logo, headline, email + password, keep-signed-in, log in, link to sign up.
-class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.from});
-  final String? from;
-  @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _busy = false, _show = false;
-  late bool _keep = ref.read(prefsProvider).getBool(keepSignedInKey) ?? true;
-  String? _error;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
   }
-
-  Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref.read(repositoryProvider).signIn(email: _email.text, password: _password.text);
-      await ref.read(prefsProvider).setBool(keepSignedInKey, _keep);
-      if (mounted) context.go(widget.from ?? '/groups');
-    } on AppException catch (e) {
-      setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _forgot() async {
-    if (_emailValidator(_email.text) != null) {
-      setState(() => _error = 'Enter your email above, then tap “Forgot password?” again.');
-      return;
-    }
-    await runAction(context, () => ref.read(repositoryProvider).sendPasswordReset(_email.text),
-        success: 'If that email has an account, a reset link is on its way.');
-  }
-
-  @override
-  Widget build(BuildContext context) => CcScaffold(
-        body: Form(
-          key: _form,
-          child: AutofillGroup(
-            child: ListView(padding: const EdgeInsets.only(top: 12, bottom: 24), children: [
-              const Illustration('small', folder: 'branding', size: 48),
-              const Gap(8),
-              Semantics(header: true, child: const Text('Welcome back', style: AppTypography.displayS)),
-              const Gap(8),
-              Text('Log in to continue your mystery.', style: AppTypography.bodyL.copyWith(color: AppColors.textSecondary)),
-              const Gap(20),
-              if (_error != null) ...[InfoBanner('alertCircle', _error!, tone: Tone.error), const Gap(20)],
-              CcTextField(label: 'College email', controller: _email, icon: 'mail', keyboard: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email], validator: _emailValidator, textInputAction: TextInputAction.next),
-              const Gap(20),
-              CcTextField(
-                label: 'Password',
-                controller: _password,
-                icon: 'lock',
-                obscure: !_show,
-                autofillHints: const [AutofillHints.password],
-                validator: (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                suffix: CcIconButton(_show ? 'eyeOff' : 'eye', tooltip: _show ? 'Hide password' : 'Show password',
-                    color: AppColors.textSecondary, onPressed: () => setState(() => _show = !_show)),
-              ),
-              const Gap(12),
-              Row(children: [
-                Expanded(child: CcCheckbox(value: _keep, label: 'Keep me signed in', onChanged: (v) => setState(() => _keep = v))),
-                TextButton(
-                  onPressed: _busy ? null : _forgot,
-                  child: Text('Forgot password?', style: AppTypography.labelM.copyWith(color: AppColors.textAccent)),
-                ),
-              ]),
-              const Gap(20),
-              CcButton('Log in', loading: _busy, onPressed: _submit),
-              const Gap(20),
-              const OrDivider('or'),
-              const Gap(20),
-              Center(
-                child: Semantics(
-                  button: true,
-                  label: 'New to CHRISMA CHRIS? Create an account',
-                  excludeSemantics: true,
-                  child: InkWell(
-                    onTap: () => context.pushReplacement('/register'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text.rich(TextSpan(children: [
-                        TextSpan(text: 'New to CHRISMA CHRIS? ', style: AppTypography.bodyM.copyWith(color: AppColors.textSecondary)),
-                        TextSpan(text: 'Create an account', style: AppTypography.labelL.copyWith(color: AppColors.accentGold)),
-                      ]), textAlign: TextAlign.center),
-                    ),
-                  ),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      );
-}
-
-/// 04 Registration Screen (Figma 04): back bar "Create account", name, email, password + confirm, kindness agreement,
-/// privacy note; sticky Create account (disabled until the form is valid).
-class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key, this.from});
-  final String? from;
-  @override
-  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-class _RegisterScreenState extends ConsumerState<RegisterScreen> {
-  final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _confirm = TextEditingController();
-  bool _busy = false, _agree = false, _show = false;
-  String? _error, _info;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
-    _confirm.dispose();
-    super.dispose();
-  }
-
-  bool get _valid =>
-      _name.text.trim().length >= 2 && _emailValidator(_email.text) == null && _passwordValidator(_password.text) == null &&
-      _confirm.text == _password.text && _agree;
-
-  Future<void> _submit() async {
-    if (!_form.currentState!.validate() || !_valid) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref.read(repositoryProvider).signUp(displayName: _name.text.trim(), email: _email.text.trim(), password: _password.text);
-      if (mounted) context.go(widget.from ?? '/groups');
-    } on AppException catch (e) {
-      setState(() => e.code == 'confirm_email' ? _info = e.message : _error = e.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => CcScaffold(
-        title: 'Create account',
-        bottom: BottomDock(children: [
-          CcButton('Create account', loading: _busy, onPressed: _valid ? _submit : null),
-          if (!_valid)
-            Text(_agree ? 'Fill in every field to continue' : 'Fill in every field and agree to continue',
-                textAlign: TextAlign.center, style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
-        ]),
-        body: Form(
-          key: _form,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          onChanged: () => setState(() {}),
-          child: AutofillGroup(
-            child: ListView(padding: const EdgeInsets.only(top: 12, bottom: 24), children: [
-              Text('Your real name appears on leaderboards. Secret names are assigned each round and can’t be chosen.',
-                  style: AppTypography.bodyM.copyWith(color: AppColors.textSecondary)),
-              const Gap(18),
-              if (_error != null) ...[InfoBanner('alertCircle', _error!, tone: Tone.error), const Gap(18)],
-              if (_info != null) ...[InfoBanner('mail', _info!), const Gap(18)],
-              CcTextField(label: 'Full name', controller: _name, icon: 'profile', capitalization: TextCapitalization.words,
-                  autofillHints: const [AutofillHints.name], maxLength: 40, textInputAction: TextInputAction.next,
-                  validator: (v) => (v ?? '').trim().length >= 2 ? null : 'Enter at least 2 characters'),
-              const Gap(18),
-              CcTextField(label: 'College email', controller: _email, icon: 'mail', keyboard: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email], validator: _emailValidator, textInputAction: TextInputAction.next),
-              const Gap(18),
-              CcTextField(label: 'Password', controller: _password, icon: 'lock', obscure: !_show, helper: 'At least 8 characters',
-                  autofillHints: const [AutofillHints.newPassword], validator: _passwordValidator, textInputAction: TextInputAction.next,
-                  suffix: CcIconButton(_show ? 'eyeOff' : 'eye', tooltip: _show ? 'Hide password' : 'Show password',
-                      color: AppColors.textSecondary, onPressed: () => setState(() => _show = !_show))),
-              const Gap(18),
-              CcTextField(label: 'Confirm password', controller: _confirm, icon: 'lock', obscure: !_show,
-                  autofillHints: const [AutofillHints.newPassword], textInputAction: TextInputAction.done,
-                  validator: (v) => v == _password.text ? null : 'Passwords don’t match'),
-              const Gap(12),
-              CcCheckbox(value: _agree, label: 'I agree to keep tasks kind, safe and free', onChanged: (v) => setState(() => _agree = v)),
-              const Gap(18),
-              const InfoBanner('info', 'Email and phone numbers are never shown to other players.'),
-            ]),
-          ),
-        ),
-      );
 }
 
 /// Shown by RELEASE builds that were compiled without server configuration (never falls back to demo data).

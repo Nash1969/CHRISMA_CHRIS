@@ -1,4 +1,4 @@
-// Walks every primary screen (44) and supporting state (38) on a real Android device/emulator and saves a PNG of each
+// Walks the active primary screens (42) and supporting state (38) on a real Android device/emulator and saves a PNG of each
 // to D:\CHRISMA_CHRIS\reports\screenshots\ (via test_driver/integration_test.dart). Fictional demo data only.
 import 'package:chrisma_chris/core/data/demo_game_repository.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +39,6 @@ final shots = <Shot>[
   // ── primary screens ──
   const Shot('01-splash', '/', quick: true),
   const Shot('02-welcome', '/welcome'),
-  const Shot('03-login', '/login'),
-  const Shot('04-registration', '/register'),
   const Shot('05-my-groups', '/groups'),
   const Shot('06-create-group', '/groups/create'),
   const Shot('07-join-group', '/join?invite=SNOW-4827'),
@@ -173,7 +171,7 @@ void main() {
           if (!s.quick) await settle(tester, frames: 4);
         }
         if (s.name == '02-welcome') await demo!.signOut();
-        if (s.name == '05-my-groups') await demo!.signIn(email: 'demo@example.com', password: 'password123');
+        if (s.name == '05-my-groups') await demo!.startPlaying('Divya Raghavan');
         if (s.path != '/') router.go(s.path);
         if (s.quick) {
           // Let the logo asset load and the intro reach its middle (it navigates away only after 1.5 s + 250 ms).

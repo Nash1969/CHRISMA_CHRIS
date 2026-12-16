@@ -7,20 +7,32 @@ class AppException implements Exception {
   bool get isNetwork => code == 'network';
   bool get isAuth => code == 'not_authenticated' || code == 'session_expired';
 
-  String get message => _messages[code] ?? 'Something went wrong. Please try again.';
+  String get message {
+    final label = _messages[code] ?? 'Something went wrong. Please try again.';
+    if (detail != null && RegExp(r'^HTTP (?:[1-5][0-9]{2}|unknown) / [a-z][a-z0-9_]{1,63}$').hasMatch(detail!)) {
+      return '$label ($detail)';
+    }
+    return label;
+  }
 
   @override
   String toString() => 'AppException($code${detail == null ? '' : ': $detail'})';
 
   static const _messages = <String, String>{
+    'identity_locked': 'Reconnect and reopen the app to restore your saved player.',
+    'invalid_name': 'Enter a name with 2 to 40 characters.',
+    'anonymous_disabled': 'New players are temporarily unavailable. Contact the organizer.',
     'network': "You're offline. We'll show what we saved and retry when you're back.",
-    'not_authenticated': 'Please sign in again.',
-    'session_expired': 'Your session expired. Please sign in again.',
-    'invalid_credentials': 'That email and password do not match.',
-    'email_taken': 'An account with this email already exists.',
-    'weak_password': 'Use at least 8 characters for your password.',
-    'profile_missing': 'Your profile could not be found. Please sign in again.',
+    'not_authenticated': 'Reconnect and reopen the app to resume your player.',
+    'session_expired': 'Your session expired. Reconnect and reopen the app to resume your player.',
+    'auth_limit': 'Too many attempts. This network has reached its player limit. Try again later.',
+    'signup_disabled': 'New players are temporarily disabled. Contact the organizer.',
+    'profile_creation': 'The server could not create your profile. Contact the organizer before retrying.',
+    'auth_network': 'Check your internet connection and try again.',
+    'auth_failure': 'Authentication failed. Share the error code with the organizer. Your saved player has not been replaced.',
+    'profile_missing': 'Your profile could not be found. Reconnect and reopen the app to resume your player.',
     'not_member': "You're not a member of this group.",
+    'rpc_unavailable': 'This feature is not available on the server yet. No changes were made.',
     'not_organizer': 'Only the organizer can do that.',
     'invalid_code': "This invitation doesn't exist, has expired or was revoked. Ask your organizer for a new code.",
     'round_not_available': 'This round is no longer available to you. Your history from earlier rounds is still here.',
@@ -72,7 +84,6 @@ class AppException implements Exception {
     'permission_denied': "You don't have permission to do that.",
     'alias_pool_exhausted': 'This game is too large for the secret-name list. Use fewer rounds.',
     'invite_code_exhausted': 'Could not create an invitation code. Please try again.',
-    'confirm_email': 'Check your inbox to confirm your email, then sign in.',
     'not_configured': 'This build is not connected to a server yet.',
     'server': 'The server had a problem. Please try again.',
   };

@@ -219,6 +219,25 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
   final _name = TextEditingController();
   bool _busy = false;
 
+  Future<void> _delete(GroupInfo group) async {
+    if (_busy || !group.isOrganizer) return;
+    final repo = ref.read(repositoryProvider);
+    setState(() => _busy = true);
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteGroupDialog(group.name, () => repo.deleteGroup(group.id)),
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (deleted != true) return;
+    ref.invalidate(groupsProvider);
+    ref.invalidate(notificationsProvider);
+    ref.invalidate(lastGroupProvider);
+    showSnack(context, 'Group deleted');
+    context.go('/groups');
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -267,6 +286,12 @@ class _GroupSettingsScreenState extends ConsumerState<GroupSettingsScreen> {
                 if (mounted) setState(() => _busy = false);
                 if (ok) ref.invalidate(roundViewProvider(_cur(widget.groupId)));
               }),
+              if (v.group.isOrganizer) ...[
+                const Gap(24),
+                const SectionHeader('Danger Zone'),
+                CcButton('Delete Group', variant: BtnVariant.destructive, icon: 'trash',
+                    onPressed: _busy ? null : () => _delete(v.group)),
+              ],
           ]);
         },
       );
@@ -380,4 +405,55 @@ class ModerationScreen extends ConsumerWidget {
           });
         },
       );
+}
+
+class _DeleteGroupDialog extends StatefulWidget {
+  const _DeleteGroupDialog(this.name, this.remove);
+  final String name;
+  final Future<void> Function() remove;
+  @override
+  State<_DeleteGroupDialog> createState() => _DeleteGroupDialogState();
+}
+
+class _DeleteGroupDialogState extends State<_DeleteGroupDialog> {
+  bool _confirmed = false;
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    if (!_confirmed || _saving) return;
+    setState(() { _saving = true; _error = null; });
+    try {
+      await widget.remove();
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e is AppException && !e.isNetwork ? e.message : 'Deletion could not be confirmed. Reconnect and retry.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_saving,
+    child: AlertDialog(
+      scrollable: true,
+      title: const Text('Delete group permanently?'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(widget.name, style: AppTypography.h3),
+        const Gap(12),
+        const Text('Everyone will lose access. This permanently deletes group membership, invitations, rounds, tasks, evidence, chats, guesses, scores and achievements. Player accounts and other groups stay intact. This cannot be undone.'),
+        const Gap(16),
+        CcTextField(label: 'Type DELETE to confirm', enabled: !_saving,
+            onChanged: (value) => setState(() => _confirmed = value == 'DELETE')),
+        if (_error != null) Text(_error!, style: AppTypography.bodyS.copyWith(color: AppColors.statusError)),
+        const Gap(12),
+        CcButton('Delete Group', variant: BtnVariant.destructive, loading: _saving,
+            onPressed: _confirmed && !_saving ? _submit : null),
+        CcButton('Cancel', variant: BtnVariant.ghost, onPressed: _saving ? null : () => Navigator.pop(context, false)),
+      ]),
+    ),
+  );
 }

@@ -2,22 +2,23 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'app_exception.dart';
+import 'auth_error.dart';
 import 'cache_store.dart';
 import 'game_repository.dart';
 import 'models.dart';
 
 /// Real backend. Every game decision happens in Postgres RPCs; this class only forwards requests and maps errors.
 /// The client holds only the public anon key; Row Level Security decides what each signed-in user can read.
-/// Email links (confirm sign-up, reset password) reopen the app through this Android app link
-/// (intent filter in AndroidManifest.xml; must also be listed under Supabase Auth → URL Configuration → Redirect URLs).
-const authCallbackUrl = 'com.chrismachris.game://auth-callback';
-
 class SupabaseGameRepository implements GameRepository {
-  SupabaseGameRepository(this._db, {this.cache});
+  SupabaseGameRepository(this._db, this._prefs, {this.cache});
+  static const identityKey = 'player_session_created';
+  final SharedPreferences _prefs;
+  bool _creating = false;
   final SupabaseClient _db;
   final CacheStore? cache;
   static const _uuid = Uuid();
@@ -29,16 +30,13 @@ class SupabaseGameRepository implements GameRepository {
     try {
       return await run();
     } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202') throw const AppException('rpc_unavailable');
       if (e.code == 'P0001') throw AppException(e.message, e.details?.toString());
       if (e.code == '42501') throw const AppException('permission_denied');
       if (e.code == 'PGRST301' || e.code == '401') throw const AppException('session_expired');
       throw AppException('server', e.message);
     } on AuthException catch (e) {
-      final m = e.message.toLowerCase();
-      if (m.contains('invalid login')) throw const AppException('invalid_credentials');
-      if (m.contains('already registered') || m.contains('already been registered')) throw const AppException('email_taken');
-      if (m.contains('password')) throw AppException('weak_password', e.message);
-      throw AppException('server', e.message);
+      throw mapAuthError(e);
     } on StorageException catch (e) {
       throw AppException(e.statusCode == '413' ? 'evidence_too_large' : 'invalid_evidence', e.message);
     } on FunctionException catch (e) {
@@ -65,10 +63,11 @@ class SupabaseGameRepository implements GameRepository {
 
   /// Remote first; on a network failure serve the last copy this user received (marked stale by the caller).
   Future<({Object? value, bool stale})> _cached(String key, Future<Object?> Function() remote) async {
+    final generation = _cacheGeneration;
     final k = '${currentUserId ?? 'anon'}:$key';
     try {
       final v = await remote();
-      await cache?.put(k, v);
+      if (generation == _cacheGeneration) await cache?.put(k, v);
       return (value: v, stale: false);
     } on AppException catch (e) {
       if (!e.isNetwork) rethrow;
@@ -89,42 +88,49 @@ class SupabaseGameRepository implements GameRepository {
   String? get currentUserId => _db.auth.currentUser?.id;
 
   @override
-  Stream<String?> authChanges() => _db.auth.onAuthStateChange.map((s) => s.session?.user.id);
+  Stream<String?> authChanges() => _db.auth.onAuthStateChange
+      .map((s) => s.session?.user.id)
+      .handleError((Object _) {
+        // A transient refresh error is not a sign-out or permission to create another player.
+      });
 
   @override
-  Future<void> signIn({required String email, required String password}) =>
-      _guard(() => _db.auth.signInWithPassword(email: email.trim(), password: password));
+  bool get hasSavedIdentity => currentUserId != null || (_prefs.getBool(identityKey) ?? false);
 
   @override
-  Future<void> signUp({required String displayName, required String email, required String password}) => _guard(() async {
-        final res = await _db.auth.signUp(email: email.trim(), password: password, data: {'display_name': displayName.trim()},
-            emailRedirectTo: authCallbackUrl);
-        if (res.session == null) {
-          // Email confirmation is on for this project: the user confirms, then signs in.
-          throw const AppException('confirm_email');
+  Future<void> startPlaying(String displayName) => _guard(() async {
+        if (currentUserId != null) return;
+        if (hasSavedIdentity || _creating) throw const AppException('identity_locked');
+        final name = displayName.trim();
+        if (name.runes.length < 2 || name.runes.length > 40) throw const AppException('invalid_name');
+        _creating = true;
+        try {
+          final response = await _db.auth.signInAnonymously(data: {'display_name': name});
+          if (response.session == null || response.user?.id != currentUserId) {
+            throw const AppException('auth_failure');
+          }
+          await _prefs.setBool(identityKey, true);
+        } finally {
+          _creating = false;
         }
       });
 
   @override
-  Future<void> sendPasswordReset(String email) => _guard(() => _db.auth.resetPasswordForEmail(email.trim(), redirectTo: authCallbackUrl));
-
-  @override
-  Stream<void> passwordRecoveries() => _db.auth.onAuthStateChange.where((s) => s.event == AuthChangeEvent.passwordRecovery);
-
-  @override
-  Future<void> updatePassword(String password) => _guard(() => _db.auth.updateUser(UserAttributes(password: password)));
-
-  @override
   Future<void> signOut() => _guard(() async {
         await cache?.clear();
-        await _db.auth.signOut();
+        await _prefs.remove('last_group');
+        await _prefs.remove(identityKey);
+        try {
+          await _db.auth.signOut(scope: SignOutScope.local);
+        } finally {
+          if (currentUserId != null) await _prefs.setBool(identityKey, true);
+        }
       });
 
   @override
   Future<void> deleteAccount() => _guard(() async {
         await _db.functions.invoke('delete-account', method: HttpMethod.post);
-        await cache?.clear();
-        await _db.auth.signOut();
+        await signOut();
       });
 
   // ── profile & notifications ──
@@ -162,11 +168,22 @@ class SupabaseGameRepository implements GameRepository {
   // ── groups ──
   @override
   Future<List<GroupSummary>> myGroups() async {
+    final user = _uid;
+    final previous = await cache?.get('$user:groups');
     final r = await _cached('groups', () => _guard(() async => await _db
         .from('group_members')
         .select('role, status, groups(id, name, status, starts_at, reveal_at)')
         .eq('user_id', _uid)
         .eq('status', 'active')));
+    if (!r.stale && currentUserId == user && previous?.value is List) {
+      final ids = (r.value as List).map((e) => e['groups']?['id']).toSet();
+      for (final membership in previous!.value as List) {
+        final id = membership['groups']?['id'];
+        if (id is String && !ids.contains(id)) {
+          await _forgetGroup(user, id, forgetList: false);
+        }
+      }
+    }
     return ((r.value as List?) ?? const []).map((e) => GroupSummary.fromMembership((e as Map).cast()))
         .toList()
       ..sort((a, b) => b.startsAt.compareTo(a.startsAt));
@@ -285,8 +302,9 @@ class SupabaseGameRepository implements GameRepository {
   Future<String> evidenceUrl(String path) => _guard(() => _db.storage.from('evidence').createSignedUrl(path, 300));
 
   @override
-  Future<({int attemptNo, int attemptsLeft})> submitGuess(String roundId, String guessedUserId) async {
-    final r = await _rpc('submit_guess', {'p_round': roundId, 'p_guessed_user': guessedUserId}) as Map;
+  Future<({int attemptNo, int attemptsLeft})> submitGuess(String roundId, String guessedUserId, {int attempt = 1}) async {
+    final args = {'p_round': roundId, 'p_guessed_user': guessedUserId};
+    final r = await _rpc('submit_guess_once', {...args, 'p_attempt': attempt}) as Map;
     return (attemptNo: (r['attempt_no'] as num).toInt(), attemptsLeft: (r['attempts_left'] as num).toInt());
   }
 
@@ -387,6 +405,31 @@ class SupabaseGameRepository implements GameRepository {
         'p_reveal_at': revealAt?.toUtc().toIso8601String(),
         'p_settings': settings?.toJson(),
       });
+
+  int _cacheGeneration = 0;
+
+  Future<void> _forgetGroup(String user, String group, {bool forgetList = true}) async {
+    _cacheGeneration++;
+    await cache?.forgetGroup(user, group, forgetList: forgetList);
+    if (_prefs.getString('last_group') == group) await _prefs.remove('last_group');
+  }
+
+  @override
+  Future<bool> groupAccessible(String groupId) => _guard(() async {
+    final user = _uid;
+    final row = await _db.from('groups').select('id').eq('id', groupId).maybeSingle()
+        .timeout(const Duration(seconds: 10));
+    if (user != currentUserId) return true;
+    if (row == null) await _forgetGroup(user, groupId);
+    return row != null;
+  });
+
+  @override
+  Future<void> deleteGroup(String groupId) async {
+    final user = _uid;
+    await _rpc('delete_group', {'p_group': groupId});
+    await _forgetGroup(user, groupId);
+  }
 
   @override
   Future<void> startGame(String groupId) => _rpc('start_game', {'p_group': groupId});

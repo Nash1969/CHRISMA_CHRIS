@@ -38,8 +38,6 @@ void main() {
 
   const group = '/g/$gid';
   for (final (path, screen, scenario) in [
-    ('/login', 'LoginScreen', DemoScenario.active),
-    ('/register', 'RegisterScreen', DemoScenario.active),
     ('/groups/create', 'CreateGroupScreen', DemoScenario.active),
     ('/join?invite=SNOW-4827', 'JoinGroupScreen', DemoScenario.active),
     ('$group/identity', 'SecretIdentityScreen', DemoScenario.active),
@@ -56,7 +54,6 @@ void main() {
   ]) {
     testWidgets('Open $path', (tester) async {
       final (_, router, repo) = await pumpApp(tester, scenario: scenario);
-      if (path == '/login' || path == '/register') await repo.signOut();
       await go(tester, router, path);
       if (path.endsWith('/c-r2')) {
         expect(find.textContaining('read-only'), findsOneWidget);

@@ -72,3 +72,8 @@ Error codes: `alias_pool_exhausted`, `already_decided`, `already_revealed`, `can
 ## Notification payload (push)
 
 `{title, body}` + data `{route, kind, notification_id}`. Titles/bodies are generic ("New task from your Chris"). Never an alias→person mapping, evidence, or guess correctness.
+## 1.0.3 group deletion and sealed guesses
+
+- `submit_guess_once(p_round uuid, p_guessed_user uuid, p_attempt int)` locks the group and checks the caller. A retry of the same selection and attempt returns the attempt counters. A different selection cannot overwrite a recorded guess. Correctness is never in this response.
+- `delete_group(p_group uuid)` requires the current owner and organizer. The transaction locks the group, preserves audit attribution and deletes group-owned rows via foreign keys. Only the original owner can replay a successful deletion. No account deletion is involved.
+- The server-only cleanup RPC consumes a single-use ticket before returning paths for deleted groups. Storage deletion is asynchronous and retried. RLS stays enabled.

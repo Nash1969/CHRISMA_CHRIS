@@ -152,7 +152,6 @@ class PageList extends StatelessWidget {
 
 /// Parent screen for a location, used by Back when there is no page to return to (deep links, notifications).
 String parentLocation(String path) {
-  if (path == '/login' || path == '/register') return '/welcome';
   final segs = Uri.parse(path).pathSegments.where((s) => s.isNotEmpty).toList();
   if (segs.length >= 3 && segs.first == 'g') return '/${segs.sublist(0, segs.length - 1).join('/')}';
   return '/groups';

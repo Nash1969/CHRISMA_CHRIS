@@ -20,3 +20,6 @@ verify_jwt = false   # protected by the x-dispatch-secret header instead (called
 
 [functions.delete-account]
 verify_jwt = false  # the function verifies the caller itself with auth.getUser (works with new JWT signing keys)
+
+[functions.cleanup-deleted-groups]
+verify_jwt = false # a single-use ticket from pg_cron authorizes one server-selected batch

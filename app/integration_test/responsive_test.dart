@@ -62,7 +62,7 @@ void main() {
           await repo.signOut();
           signedOut = true;
         } else if (signedOut) {
-          await repo.signIn(email: 'demo@example.com', password: 'password123');
+          await repo.startPlaying('Divya Raghavan');
           signedOut = false;
         }
 

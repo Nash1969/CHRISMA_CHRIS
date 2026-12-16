@@ -36,7 +36,7 @@ class _AuthRefresh extends ChangeNotifier {
   }
 }
 
-const _public = {'/', '/welcome', '/login', '/register'};
+const _public = {'/', '/welcome'};
 
 /// Only internal routes from notifications or links are followed.
 bool isSafeRoute(String? r) => r != null && RegExp(r'^/(g/[0-9a-zA-Z-]+(/[0-9a-zA-Z/_-]*)?(\?[A-Za-z0-9=&_-]*)?|notifications|groups|join(\?(code|invite)=[A-Za-z0-9-]+)?)$').hasMatch(r);
@@ -58,9 +58,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final signedIn = repo.currentUserId != null;
       if (!signedIn && !_public.contains(loc)) {
+        if (loc != '/join') return '/welcome';
         return Uri(path: '/welcome', queryParameters: {'from': state.uri.toString()}).toString();
       }
-      if (signedIn && (loc == '/welcome' || loc == '/login' || loc == '/register')) {
+      if (signedIn && loc == '/welcome') {
         final from = state.uri.queryParameters['from'];
         return isSafeRoute(from) ? from : '/groups';
       }
@@ -69,9 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => const MyGroupsScreen(),
     routes: [
       GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/welcome', builder: (_, s) => WelcomeScreen(from: s.uri.queryParameters['from'])),
-      GoRoute(path: '/login', builder: (_, s) => LoginScreen(from: s.uri.queryParameters['from'])),
-      GoRoute(path: '/register', builder: (_, s) => RegisterScreen(from: s.uri.queryParameters['from'])),
+      GoRoute(path: '/welcome', builder: (_, s) => const WelcomeScreen()),
       GoRoute(path: '/groups', builder: (_, __) => const MyGroupsScreen()),
       GoRoute(path: '/groups/create', builder: (_, __) => const CreateGroupScreen()),
       // `invite` comes from invitation QR codes (com.chrismachris.game://app/join?invite=…), `code` from older links.

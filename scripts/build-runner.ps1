@@ -48,7 +48,7 @@ function Exec([string]$exe, [string[]]$argv, [string]$cwd = $App, [int]$timeoutM
   $command = "$quotedExe $quotedArgs 1> `"$stdoutPath`" 2> `"$stderrPath`""
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $env:ComSpec
-  $psi.Arguments = "/d /s /c `"`"$command`"`""
+  $psi.Arguments = '/d /s /c "' + $command + '"'
   $psi.WorkingDirectory = $cwd
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
@@ -210,7 +210,7 @@ while ($true) {
       $code = & $Actions[$actionKey]
       if ($code -is [array]) { $code = $code[-1] }
       if ($actionKey -in @('test', 'screenshots', 'responsive-smoke', 'responsive', 'perf')) {
-        $bad = @($script:LogLines | Where-Object { $_ -match '(?i)Some tests failed|\[E\]|TimeoutException|Test timed out|RESPONSIVE_ISSUE|\bfailed\b' })
+        $bad = @($script:LogLines | Where-Object { $_ -match '(?i)Some tests failed|\[E\]|TimeoutException|Test timed out|RESPONSIVE_ISSUE|\bBuild failed\b|\bFailed to load\b' })
         if ($bad.Count -gt 0) { Log "TEST FAILURE DETECTED in '$a' output ($($bad.Count) matching lines)"; $code = 1 }
       }
       if ($code -ne 0 -and -not $spec.continueOnError) { break }

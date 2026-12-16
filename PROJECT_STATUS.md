@@ -1,5 +1,10 @@
 # Project status: CHRISMA CHRIS Phase 2 (Android)
 
+## Android 1.0.3+4 (2026-12-16)
+
+The current private debug build uses name-only onboarding. The Guess Who navigation loop was reproduced and fixed. Owner deletion and attempt-specific guess retries use migration 20261216001300. See [test results](documentation/TEST_RESULTS.md) and [changes](CHANGELOG.md) for the current evidence and limitations. Older build counts and email onboarding notes below are historical.
+
+
 _Last updated: 2026-12-16 11:55 IST_
 
 Status words used here: **implemented** (code written), **verified** (ran and passed, with evidence), **not yet run**.

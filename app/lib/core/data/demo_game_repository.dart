@@ -18,6 +18,7 @@ class DemoGameRepository implements GameRepository {
   }
 
   DemoScenario scenario;
+  final _deleted = <String>{};
 
   /// Simulated network latency (tests use a long one to capture loading states).
   final Duration latency;
@@ -146,21 +147,13 @@ class DemoGameRepository implements GameRepository {
   @override
   Stream<String?> authChanges() => _authCtrl.stream;
   @override
-  Future<void> signIn({required String email, required String password}) => _delay(() {
-        if (password.length < 8) throw const AppException('invalid_credentials');
-        _user = 'p1';
-        _authCtrl.add(_user);
-      });
+  bool get hasSavedIdentity => _user != null;
   @override
-  Future<void> signUp({required String displayName, required String email, required String password}) => signIn(email: email, password: password);
-  @override
-  Future<void> sendPasswordReset(String email) => _delay(() {});
-
-  @override
-  Stream<void> passwordRecoveries() => const Stream.empty();
-
-  @override
-  Future<void> updatePassword(String password) => _delay(() {});
+  Future<void> startPlaying(String displayName) async {
+    await updateProfile(displayName: displayName.trim());
+    _user = 'p1';
+    _authCtrl.add(_user);
+  }
   @override
   Future<void> signOut() async {
     _user = null;
@@ -207,9 +200,9 @@ class DemoGameRepository implements GameRepository {
   Future<List<GroupSummary>> myGroups() => _delay(() => scenario == DemoScenario.empty
       ? const []
       : [
-          GroupSummary(id: groupId, name: 'CSE Final Year Winter Mystery', status: _status, role: 'participant',
+          if (!_deleted.contains(groupId)) GroupSummary(id: groupId, name: 'CSE Final Year Winter Mystery', status: _status, role: 'participant',
               startsAt: _start, revealAt: _roundStart(10).add(const Duration(hours: 7)), memberCount: 12),
-          GroupSummary(id: group2Id, name: 'Hostel Block C Secret Chris', status: GroupStatus.scheduled, role: 'organizer',
+          if (!_deleted.contains(group2Id)) GroupSummary(id: group2Id, name: 'Hostel Block C Secret Chris', status: GroupStatus.scheduled, role: 'organizer',
               startsAt: DateTime.now().add(const Duration(days: 2)), revealAt: DateTime.now().add(const Duration(days: 8)), memberCount: 6),
         ]);
 
@@ -328,8 +321,9 @@ class DemoGameRepository implements GameRepository {
   Future<String> evidenceUrl(String path) => _delay(() => '');
 
   @override
-  Future<({int attemptNo, int attemptsLeft})> submitGuess(String rid, String guessedUserId) => _delay(() {
+  Future<({int attemptNo, int attemptsLeft})> submitGuess(String rid, String guessedUserId, {int attempt = 1}) => _delay(() {
         final n = int.parse(rid.substring(rid.length - 2));
+        if (_guesses[n] == guessedUserId && attempt == 1) return (attemptNo: 1, attemptsLeft: 0);
         if (_guesses.containsKey(n)) throw const AppException('no_guesses_left');
         _guesses[n] = guessedUserId;
         _changes.add(null);
@@ -484,6 +478,16 @@ class DemoGameRepository implements GameRepository {
   @override
   Future<void> updateGroup(String groupId, {String? name, String? description, DateTime? startsAt, DateTime? revealAt, GroupSettings? settings}) =>
       _delay(() {});
+  @override
+  Future<bool> groupAccessible(String id) async => !_deleted.contains(id);
+
+  @override
+  Future<void> deleteGroup(String id) => _delay(() {
+    if (!_groupInfo(id).isOrganizer) throw const AppException('not_organizer');
+    _deleted.add(id);
+    _changes.add(null);
+  });
+
   @override
   Future<void> startGame(String groupId) => _delay(() => scenario = DemoScenario.active);
   @override

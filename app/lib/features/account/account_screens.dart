@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/env.dart';
+import '../onboarding/onboarding_screens.dart';
 import '../../core/data/demo_game_repository.dart';
 import '../../core/data/models.dart';
 import '../../core/providers.dart';
@@ -42,8 +43,21 @@ class ProfileScreen extends ConsumerWidget {
             label: Text('Edit name', style: AppTypography.labelM.copyWith(color: AppColors.textAccent)),
           ),
         ),
+        if (gid == null)
+          ...ref.watch(groupsProvider).maybeWhen(data: (groups) => <Widget>[
+            SectionHeader('Games (${groups.length})'),
+            for (final group in groups)
+              SettingRow(title: group.name, subtitle: 'Game stats and achievements', icon: 'award',
+                  onTap: () => context.push('/g/${group.id}/me')),
+          ], orElse: () => <Widget>[]),
         if (gid != null) ...[
           const SectionHeader('This game'),
+          if (ref.watch(roundViewProvider((groupId: gid, roundId: null))).valueOrNull case final view?)
+            SettingRow(title: '${view.myPoints} points', icon: 'star',
+                subtitle: view.round == null ? 'Waiting for the first round' : 'Round ${view.round!.roundNo} of ${view.group.roundCount}'),
+          if (ref.watch(achievementsProvider(gid)).valueOrNull case final awards?)
+            SettingRow(title: '${awards.where((a) => a.unlocked).length} achievements earned', icon: 'award',
+                subtitle: awards.where((a) => a.unlocked).map((a) => a.name).join(', ')),
           CcCard(padding: EdgeInsets.zero, child: Column(children: [
             SettingRow(title: 'Guess Who', icon: 'fingerprint', onTap: () => context.push('/g/$gid/guess')),
             SettingRow(title: 'Round history', icon: 'history', onTap: () => context.push('/g/$gid/rounds')),
@@ -57,10 +71,8 @@ class ProfileScreen extends ConsumerWidget {
           SettingRow(title: 'My groups', icon: 'users', onTap: () => context.go('/groups')),
           SettingRow(title: 'Notifications', icon: 'bell', onTap: () => context.push('/notifications')),
           SettingRow(title: 'Settings', icon: 'settings', onTap: () => context.push('/settings')),
-          SettingRow(title: 'Sign out', icon: 'logout', onTap: () async {
-            await ref.read(repositoryProvider).signOut();
-            if (context.mounted) context.go('/welcome');
-          }),
+          SettingRow(title: 'Reset local identity', subtitle: identityWarning, icon: 'logout',
+              destructive: true, onTap: () => resetPlayer(context, ref)),
         ])),
       ])),
     );
@@ -199,10 +211,10 @@ class AppSettingsScreen extends ConsumerWidget {
         )),
         const SectionHeader('Privacy & account'),
         CcCard(padding: EdgeInsets.zero, child: Column(children: [
-          const SettingRow(title: 'What we store', subtitle: 'Your name, email, game activity and the proof you upload. No location, no contacts.', icon: 'shieldCheck'),
+          const SettingRow(title: 'What we store', subtitle: 'Your name, game activity and the proof you upload. No location, no contacts.', icon: 'shieldCheck'),
           SettingRow(title: 'Delete my account', icon: 'trash', destructive: true, onTap: () async {
             final ok = await confirmAction(context, title: 'Delete your account?', confirm: 'Delete account',
-                body: 'Your name, email and devices are removed. Finished games keep an anonymous “Former player” so others’ results stay correct. This cannot be undone.');
+                body: 'Your name and devices are removed. Finished games keep an anonymous “Former player” so others’ results stay correct. This cannot be undone.');
             if (ok && context.mounted && await runAction(context, repo.deleteAccount)) {
               if (context.mounted) context.go('/welcome');
             }

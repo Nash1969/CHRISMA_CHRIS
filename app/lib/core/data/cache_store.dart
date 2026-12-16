@@ -55,5 +55,9 @@ class CacheStore {
     );
   }
 
+  Future<void> forgetGroup(String user, String group, {bool forgetList = true}) => _db.customStatement(
+      'delete from cache where key in (?, ?, ?) or instr(key, ?) = 1',
+      [forgetList ? '$user:groups' : null, '$user:board:$group', '$user:convs:$group', '$user:round:$group:']);
+
   Future<void> clear() => _db.customStatement('delete from cache');
 }

@@ -39,6 +39,7 @@ class MyGroupsScreen extends ConsumerWidget {
       showBack: false,
       actions: [
         CcIconButton('bell', tooltip: 'Notifications', badge: unread, onPressed: () => context.push('/notifications')),
+        CcIconButton('profile', tooltip: 'Profile', onPressed: () => context.push('/profile')),
         CcIconButton('settings', tooltip: 'Settings', onPressed: () => context.push('/settings')),
       ],
       body: AsyncView(
