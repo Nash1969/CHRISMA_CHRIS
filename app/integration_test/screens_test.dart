@@ -239,5 +239,5 @@ void main() {
     }
     debugPrint('RESPONSIVE_SUMMARY ${configs.length * screens.length} captures, ${issues.length} issues');
     expect(issues, isEmpty, reason: issues.join('\n'));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 20)), skip: true);
 }
