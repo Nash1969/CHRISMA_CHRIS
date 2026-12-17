@@ -17,6 +17,7 @@ import '../../core/widgets/forms.dart';
 import '../../core/widgets/game.dart';
 import '../../core/widgets/people.dart';
 import '../../core/widgets/scaffold.dart';
+import '../../core/widgets/spec.dart' show InfoBanner;
 
 RoundKey _cur(String gid) => (groupId: gid, roundId: null);
 
@@ -96,7 +97,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               if (s == GroupStatus.scheduled)
                 CcButton('Start the game now', icon: 'play', onPressed: () async {
                   if (await confirmAction(context, title: 'Start now?', confirm: 'Start game', destructive: false, icon: 'play',
-                      body: 'Pairings are drawn immediately and nobody else can join.')) {
+                      body: 'Pairings are drawn now. Players approved later start in the next round.')) {
                     if (context.mounted && await runAction(context, () => repo.startGame(groupId), success: 'Game started')) refresh();
                   }
                 }),
@@ -140,9 +141,23 @@ class ParticipantsScreen extends ConsumerWidget {
           final admin = ref.watch(adminProvider(groupId));
           final repo = ref.read(repositoryProvider);
           return AsyncView(admin, builder: (a) {
-            final invite = a.invitations.where((i) => !i.revoked).firstOrNull;
+            final running = v.group.status == GroupStatus.active || v.group.status == GroupStatus.paused;
+            final late = running && a.rounds.any((r) => r.status == RoundStatus.scheduled);
+            final canInvite = late || v.group.status == GroupStatus.scheduled;
+            final invite = a.invitations.where((i) => !i.revoked &&
+                (i.maxUses == null || i.uses < i.maxUses!) &&
+                (i.expiresAt == null || i.expiresAt!.isAfter(v.serverTime))).firstOrNull;
             return PageList(children: [
-              if (invite != null && v.group.status == GroupStatus.scheduled)
+              if (running)
+                InfoBanner('userCheck', late
+                    ? 'Players you approve now join next round with zero points. Current pairings stay the same.'
+                    : 'Joining is closed for the final round.'),
+              if (canInvite && invite == null)
+                CcButton('Create invitation code', icon: 'userPlus', onPressed: () async {
+                  await runAction(context, () async { await repo.createInvitation(groupId); });
+                  ref.invalidate(adminProvider(groupId));
+                }),
+              if (canInvite && invite != null)
                 CcCard(child: Row(children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Invitation code · used ${invite.uses}×', style: AppTypography.bodyS.copyWith(color: AppColors.textSecondary)),
@@ -175,7 +190,7 @@ class ParticipantsScreen extends ConsumerWidget {
                         if (await runAction(context, () => repo.decideJoinRequest(j.id, approve: false))) ref.invalidate(adminProvider(groupId));
                       }),
                       CcIconButton('check', tooltip: 'Approve ${j.person.displayName}', color: AppColors.statusSuccess, onPressed: () async {
-                        if (await runAction(context, () => repo.decideJoinRequest(j.id, approve: true), success: '${j.person.firstName} joined')) {
+                        if (await runAction(context, () => repo.decideJoinRequest(j.id, approve: true), success: late ? '${j.person.firstName} joins next round' : '${j.person.firstName} approved')) {
                           ref.invalidate(adminProvider(groupId));
                         }
                       }),

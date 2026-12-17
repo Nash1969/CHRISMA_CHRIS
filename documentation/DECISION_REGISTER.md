@@ -6,7 +6,7 @@ Status values: **Proposed (unapproved)** = implemented as a default behind setti
 | ID | Decision | Status | Where |
 |----|----------|--------|-------|
 | D-01 | Minimum 3 players to start; the game will not auto-start below that and the organizer is notified once. | Proposed (unapproved) | `engine_config.min_participants`, `do_start_game` |
-| D-02 | No late joining after the start (pairings for every round are drawn at the start). | Proposed (unapproved) | `join_group`, `do_start_game` revokes invitations |
+| D-02 | Organizers may approve new players for the next round. Split one eligible unrevealed pairing per unopened round per newcomer. Preserve all existing names, scores and played rounds. | Owner approved 2026-12-17 | `20261217000100_late_join.sql` |
 | D-03 | Pause freezes the clock: on resume, the current round end, all later rounds, the game end and the reveal move by the pause length. | Proposed (unapproved) | `pause_game`, `resume_game` |
 | D-04 | A Chris can withdraw a task only before it is accepted. | Proposed (unapproved) | `cancel_task` |
 | D-05 | Ending early closes all rounds and triggers the Grand Reveal immediately; unplayed rounds are voided, never revealed. | Proposed (unapproved) | `end_game_early`, `do_end_game` |

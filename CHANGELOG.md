@@ -1,5 +1,9 @@
 # CHRISMA CHRIS changes
 
+## 1.0.5+6 (2026-12-17)
+
+Android and web organizers can invite players during active or paused games with a round still to come. Every late request requires approval. The server reserves seats until the next round opens and blocks access to future pairings and chats. Existing players keep their scores and aliases. If the server cannot find safe pairings, approval fails without changing the game. Requires Supabase migration `20261217000100`.
+
 ## 1.0.4+5 (2026-12-16)
 
 Owners can open Group settings directly from the waiting lobby and delete a group before the first round. This works with only one player. The confirmation, permissions and scoring rules are unchanged. No migration is required beyond 20261216001300.

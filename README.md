@@ -50,6 +50,10 @@ Free to play. No email, password or GitHub account required.
 
 ## How to play
 
+**Joining after the game starts**
+
+Open **Admin > Participants** and copy the invitation code. If an older game has no valid code, tap **Create invitation code**. Your friend enters the code in **Join a group** and taps **Request to join**. Approve them in **Participants**. The group appears in their **My Groups** when the next round starts, with zero points. Joining closes when the final round begins.
+
 | Round | Your move |
 | :--- | :--- |
 | 🎭 **Meet your match** | Get a fresh alias and a friend to surprise. Even the organizer can’t see the hidden pairings. |
@@ -111,7 +115,7 @@ Without backend configuration, debug builds use fictional demo players. Release 
 <summary><strong>Connect a development Supabase project</strong></summary>
 
 1. Enable anonymous sign-ins under **Authentication → Sign In / Providers**. Keep RLS enabled.
-2. Set the cleanup endpoint to your project in migration `20261216001300` before applying the [ordered migrations](supabase/migrations) through that version.
+2. Set the cleanup endpoint to your project in migration `20261216001300` before applying the [ordered migrations](supabase/migrations) through `20261217000100`.
 3. Deploy `cleanup-deleted-groups` with single-use ticket authentication.
 4. From the app directory, create the ignored local configuration file.
 

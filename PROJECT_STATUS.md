@@ -24,3 +24,7 @@ Status words used here: **implemented** (code written), **verified** (ran and pa
 | Release signing / APK | not started (owner-run scripts) | n/a |
 
 See documentation/IMPLEMENTATION_CHECKLIST.md for item-level status and NEXT_STEPS.md for what happens next.
+
+## 2026-12-17 | Late admission, 1.0.5+6
+
+D-02 now permits organizer approval for next-round entry on Android and web. Apply migration 20261217000100 before distributing the clients. Local Flutter tests passed (60), analysis returned only 40 informational notices. Local PostgreSQL via PGlite passed late admission, group deletion, cleanup, smoke, removed-member and cross-group checks. Run `supabase/tests/hosted/late_join_rollback.sql` for isolated verification.

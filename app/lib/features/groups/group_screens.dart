@@ -159,7 +159,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       ref.invalidate(groupsProvider);
       if (mounted) context.pushReplacement('/g/${r.groupId}/lobby?created=${r.inviteCode}');
     } on AppException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -340,16 +340,20 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
     try {
       final r = await ref.read(repositoryProvider).joinGroup(_code!);
       ref.invalidate(groupsProvider);
-      if (r.status == 'pending') {
+      if (!mounted) return;
+      if (r.status == 'reserved') {
+        showSnack(context, 'Already approved. Your group appears when the next round starts.');
+        context.go('/groups');
+      } else if (r.status == 'pending') {
         setState(() => _pending = true);
-      } else if (r.status == 'already_member' && mounted) {
+      } else if (r.status == 'already_member') {
         showSnack(context, 'You’re already in this group.');
         context.go('/g/${r.groupId}/lobby');
-      } else if (mounted) {
+      } else {
         context.go('/g/${r.groupId}/lobby');
       }
     } on AppException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -371,6 +375,7 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
       );
     }
     final p = _preview;
+    final late = p?.status == GroupStatus.active || p?.status == GroupStatus.paused;
     return CcScaffold(
       title: 'Join a group',
       bottom: p == null
@@ -409,12 +414,14 @@ class _JoinGroupScreenState extends ConsumerState<JoinGroupScreen> {
               ]),
               const Divider(),
               Column(children: [
-                KvRow('Starts', Fmt.dayTime(p.startsAt)),
+                if (late) const KvRow('You start', 'Next round') else KvRow('Starts', Fmt.dayTime(p.startsAt)),
                 KvRow('Rounds', '${p.roundCount} × ${p.roundHours}h'),
                 KvRow('Players', '${p.memberCount} joined'),
                 KvRow('Grand Reveal', Fmt.dayTime(p.revealAt)),
               ]),
-              if (p.requiresApproval)
+              if (late)
+                const HintLine('userCheck', 'After approval, this group appears in My Groups when the next round starts. You start with zero points.', color: AppColors.accentMint)
+              else if (p.requiresApproval)
                 const HintLine('userCheck', 'The organizer approves new players. You’ll be notified when you’re in.', color: AppColors.accentMint),
             ]),
           ),
@@ -539,7 +546,7 @@ class LobbyScreen extends ConsumerWidget {
                   ? null
                   : () async {
                       final ok = await confirmAction(context, title: 'Start now?', confirm: 'Start game', destructive: false, icon: 'play',
-                          body: 'Pairings and secret names are drawn the moment you start. Nobody else can join after that.');
+                          body: 'Pairings are drawn now. Players approved later start in the next round.');
                       if (ok && context.mounted) {
                         await runAction(context, () => ref.read(repositoryProvider).startGame(groupId));
                         ref.invalidate(roundViewProvider(key));
