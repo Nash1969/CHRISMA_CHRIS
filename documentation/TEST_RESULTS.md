@@ -1,5 +1,23 @@
 # Test results
 
+## Android 1.0.6+7 (2026-12-17)
+
+Both APKs passed signature verification against the published 1.0.5 certificate. Package com.chrismachris.game, minimum API 26, version code 7, non-debuggable, release-mode Dart AOT. ARM64 packages only arm64-v8a. Universal also includes armeabi-v7a and x86_64. Use the ARM64 split with the version offset disabled. Building only with --target-platform left extra plugin libraries for unsupported processors in the first candidate, which was rejected.
+
+A disposable API 37 emulator was seeded with a test-only encrypted value via SecureSessionStorage.forTesting(), the saved-player marker and a cached SQLite score. Installed the previous 1.0.5 APK, then ARM64 (translated), then Universal (native x86_64) with adb install -r. Both launched and showed the expected lost-session guard without creating a replacement player. App ID, first install time and data directory identifiers persisted. A separate local probe read back the same test key, preferences and score after both updates. No physical phone, 32-bit runtime or live Supabase account was tested.
+
+60 Flutter tests passed. Analysis completed with 40 informational notices. Build warnings included legacy Kotlin plugin usage and a Cupertino icon font reference.
+
+### Rebuilding the Android test update
+
+Use the original tester machine without production signing variables. In a temporary PowerShell process inside `app`, run the following commands. Keep the outputs separate and compare certificates and version codes to the previous APK before sharing.
+
+```powershell
+$env:CHRISMA_TEST_UPDATE = '1'
+C:\flutter\bin\flutter.bat build apk --release --split-per-abi --target-platform=android-arm64 --dart-define-from-file=env/dev.json
+C:\flutter\bin\flutter.bat build apk --release --target-platform=android-arm,android-arm64,android-x64 --dart-define-from-file=env/dev.json
+```
+
 ## Home Screen web app (2026-12-17)
 
 Release build succeeded with the v1.0.5+6 gameplay bundle unchanged. 60 Flutter tests passed, analysis reported 40 informational notices. Both checks in `node --test scripts/pwa.test.mjs` passed, including offline fallback and bypass of game requests. Local Chrome at 390 x 844 loaded the manifest, registered the scoped worker, decoded the Apple icon and rendered onboarding. Physical iPhone installation and mixed-device sessions remain unverified.

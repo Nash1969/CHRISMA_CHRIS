@@ -4,9 +4,9 @@
 
 **A Christmas guessing game for friends**
 
-[**Install on iPhone or play online**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.5) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
+[**Download ARM64 ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.6/CHRISMA_CHRIS_v1.0.6_ARM64.apk) &nbsp; · &nbsp; [**Universal APK**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.6/CHRISMA_CHRIS_v1.0.6_Universal.apk) &nbsp; · &nbsp; [**Install on iPhone or play online**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.6) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
 
-Android 8.0+ &nbsp; · &nbsp; v1.0.5 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
+Android 8.0+ &nbsp; · &nbsp; v1.0.6 &nbsp; · &nbsp; 26.5 MB ARM64 &nbsp; · &nbsp; Optimized test builds
 
 </div>
 
@@ -41,11 +41,11 @@ Captured in the Android app with fictional demo players. Tap a screenshot for a 
 
 **Android APK**
 
-<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.5 Android APK"></a>
+<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.6/CHRISMA_CHRIS_v1.0.6_ARM64.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download v1.0.6 for ARM64 Android"></a>
 
-1. **Download** the [APK](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) on your phone or scan the QR code.
-2. **Install** the APK. Already playing? Choose **Update**.
-3. **Enter your name** and tap **Let’s Play**.
+1. **Download** [ARM64 (26.5 MB)](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.6/CHRISMA_CHRIS_v1.0.6_ARM64.apk) for most modern Android phones, or scan the QR code. If you are unsure, have a 32-bit device or see an incompatibility message, use [Universal (73.6 MB)](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.6/CHRISMA_CHRIS_v1.0.6_Universal.apk).
+2. **Install** the APK. Existing players should tap **Update** and keep all app data. If Android reports a signature conflict, stop and keep the installed app.
+3. **New players only** enter their name and tap **Let's Play**.
 4. **Join** with your friend’s invite code or tap **Create** to host a game.
 
 Free to play. No email, password or GitHub account required.
@@ -82,10 +82,11 @@ Only the owner can use **Danger Zone → Delete Group**. Typing `DELETE` and con
 <details>
 <summary><strong>Verify the Android download</strong></summary>
 
-The v1.0.5+6 APK is debug-signed for testing. Compare the SHA-256 of `CHRISMA_CHRIS_v1.0.5.apk` with this value.
+Both v1.0.6+7 APKs are optimized for release mode and signed with the original Android debug certificate so existing testers can update in place. These are testing builds. Compare your download with the SHA-256 values below.
 
 ```text
-a1764d6fb8db9350d25e1d1270d1c2b272b15294ecaa2021a243f1746f31b950
+c1de35fca4d8146b1c4a50084ec29a55d14d153a6007c4c1b94dd827918b38b8  CHRISMA_CHRIS_v1.0.6_ARM64.apk
+4cc3fba67cd29b60f8133a1c58805b48b7a52ae97b0d5731aca385fc44e3f4e8  CHRISMA_CHRIS_v1.0.6_Universal.apk
 ```
 
 </details>
@@ -156,7 +157,7 @@ flutter build apk --debug --dart-define-from-file=env/dev.json
 
 The debug APK appears at `app/build/app/outputs/flutter-apk/app-debug.apk`. Keep binaries in GitHub Releases. The owner controls production signing.
 
-To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.5.apk`.
+To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.6_ARM64.apk`.
 
 ### Project references
 

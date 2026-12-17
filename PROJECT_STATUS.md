@@ -28,3 +28,7 @@ See documentation/IMPLEMENTATION_CHECKLIST.md for item-level status and NEXT_STE
 ## 2026-12-17 | Late admission, 1.0.5+6
 
 D-02 now permits organizer approval for next-round entry on Android and web. Migration 20261217000100 deployed. Android and web v1.0.5 published. Local Flutter tests passed (60), analysis returned only 40 informational notices. Local PostgreSQL via PGlite passed late admission, group deletion, cleanup, smoke, removed-member and cross-group checks. Hosted `supabase/tests/hosted/late_join_rollback.sql` passed with rollback.
+
+## 2026-12-17 | Android 1.0.6+7
+
+Optimized direct downloads use the existing test certificate. ARM64 is primary and Universal is the fallback. Both use version code 7. The production signing path is separate. No hosted backend changes. See documentation/TEST_RESULTS.md for emulator coverage and limitations.

@@ -1,5 +1,9 @@
 # CHRISMA CHRIS changes
 
+## 1.0.6+7 Android (2026-12-17)
+
+Optimized ARM64 (26.5 MB) and Universal (73.6 MB) APKs replace the previous 180 MB debug download for testers. Both retain the existing signing certificate, Android package, encrypted session storage and Supabase project. Install over the current app. No database or gameplay changes.
+
 ## 1.0.5+6 web update (2026-12-17)
 
 Added Home Screen installation, Christmas icons and a reconnect screen for offline launches. The web app uses the same URL, multiplayer backend, game code and invitation codes. Install before creating a player. Safari and the installed app may keep separate identities.

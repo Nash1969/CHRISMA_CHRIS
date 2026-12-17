@@ -10,7 +10,7 @@ abstract final class Env {
   static const firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
   static const firebaseSenderId = String.fromEnvironment('FIREBASE_SENDER_ID');
   static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.5+6');
+  static const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.6+7');
 
   /// Debug builds only: start with fictional demo data and the scenario switcher. Ignored in release builds.
   static const demo = bool.fromEnvironment('CHRISMA_DEMO');

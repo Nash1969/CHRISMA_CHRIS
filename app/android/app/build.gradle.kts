@@ -1,6 +1,6 @@
-// Release signing comes ONLY from environment variables set by scripts/build-release.ps1 for the duration of one build.
-// No password or keystore path is stored in this file or anywhere in the repository. Without them the release APK is
-// left unsigned (never debug-signed), so it cannot be mistaken for a release.
+// Production signing stays owner-controlled. The separately opted-in compatibility
+// builds use release optimizations with the existing testers' debug certificate.
+// Never fall back to debug signing when production signing is requested.
 val releaseKeystore: String? = System.getenv("CHRISMA_KEYSTORE")
 val releasePassword: String? = System.getenv("CHRISMA_KEYSTORE_PASSWORD")
 val releaseAlias: String = System.getenv("CHRISMA_KEY_ALIAS") ?: "chrisma"
@@ -27,10 +27,7 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26 // Android 8.0
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        // All direct-download variants share the pubspec code (see gradle.properties).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -48,7 +45,14 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = if (System.getenv("CHRISMA_TEST_UPDATE") == "1") {
+                check(releaseKeystore == null && releasePassword == null) {
+                    "Cannot combine test updates with production signing."
+                }
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.findByName("release")
+            }
         }
     }
 }
