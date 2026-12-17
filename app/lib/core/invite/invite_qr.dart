@@ -1,7 +1,8 @@
 // Invitation QR codes. The QR carries ONLY the invitation code inside the app's own link
 // (com.chrismachris.game://app/join?invite=SNOW-4827): no user data, names, secret identities, tokens or keys, and no
 // website. Whatever is scanned is still validated by the backend (preview_invitation / join_group).
-import 'dart:typed_data';
+import 'share_stub.dart' if (dart.library.js_interop) 'share_web.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -98,6 +99,10 @@ abstract final class PlatformBridge {
 
   static Future<void> shareInvite({required String code, required String groupName, bool withQr = true}) async {
     final text = inviteText(code, groupName);
+    if (kIsWeb) {
+      final link = Uri.base.replace(fragment: '/join?invite=$code');
+      return shareWeb('Join "$groupName" on CHRISMA CHRIS. Invite code: $code\n$link');
+    }
     if (withQr) {
       await _ch.invokeMethod('shareImage', {'png': await invitePng(code), 'text': text, 'title': 'Share invitation'});
     } else {

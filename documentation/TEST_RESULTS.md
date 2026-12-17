@@ -1,5 +1,9 @@
 # Test results
 
+## Browser release (2026-12-17)
+
+The JS release build succeeded. All 58 native tests passed. Analysis passed with 40 informational findings. The deployed page, JS and CanvasKit returned HTTP 200. At 390 x 844 the live browser displayed onboarding and enabled play after name input. Supabase reported anonymous sign-in enabled and accepted signup, preview and join CORS preflights. No hosted player was created. Automated Flutter Chrome tests stalled loading the first iframe and were stopped. Physical Safari, camera, media uploads, session recovery and a live mixed-device round remain unverified.
+
 Only results that were actually run are listed. Each row names where the evidence lives.
 
 ## 1.0.4+5 verification (2026-12-16)

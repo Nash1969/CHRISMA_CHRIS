@@ -4,7 +4,7 @@
 
 **A Christmas guessing game for friends**
 
-[**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.4) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
+[**Play in Safari or your browser**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.4) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
 
 Android 8.0+ &nbsp; · &nbsp; v1.0.4 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
 
@@ -29,6 +29,10 @@ Captured in the Android app with fictional demo players. Tap a screenshot for a 
 | Seal your guess | Follow the scores | Count down together |
 
 ## Join your friends
+
+**iPhone and iPad** · [Open CHRISMA CHRIS in Safari](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/). Enter your name, tap **Let’s Play**, then **Join** with the same invite code as Android players. No installation required. Use the same regular browser each time. Private browsing, clearing website data or switching browsers can lose your player identity. Your Android app identity does not transfer automatically.
+
+**Android APK**
 
 <a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.4 Android APK"></a>
 
@@ -148,3 +152,9 @@ To update an attached Android device from the download directory, run `adb insta
 - **Backend** · [API contract](documentation/API_CONTRACT.md) · [Schema](documentation/DATABASE_SCHEMA.md) · [Security](documentation/SECURITY_REQUIREMENTS.md)
 - **Gameplay** · [Decision register](documentation/DECISION_REGISTER.md) · [Live testing guide](documentation/DEVICE_AND_LIVE_TEST_GUIDE.md)
 - **Contributing** · [Project status](PROJECT_STATUS.md) · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md)
+
+## Browser deployment
+
+The browser and Android clients share Supabase anonymous authentication, group RPCs and RLS. The browser uses encrypted web storage under HTTPS. Keep the GitHub Pages origin dedicated to trusted content because browser storage is shared across paths on that origin.
+
+From the app directory run `flutter build web --release --no-web-resources-cdn --base-href /CHRISMA_CHRIS_Downloads/ --dart-define-from-file=env/dev.json`. Publish only the compiled build/web files with a .nojekyll marker on the downloads repository's gh-pages branch. Exclude maps, symbols and local configuration. Preserve the existing URL for returning players.

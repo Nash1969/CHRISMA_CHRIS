@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,12 +58,14 @@ class SplashScreen extends ConsumerWidget {
   }
 }
 
-const identityWarning = 'Uninstalling the app, clearing its data or losing this session may permanently cut off access to your groups and game history.';
+const identityWarning = kIsWeb
+    ? 'Use the same browser each time. Private browsing or clearing website data can permanently remove access to your games. Your name cannot restore them.'
+    : 'Uninstalling the app, clearing its data or losing this session may permanently cut off access to your groups and game history.';
 
 Future<void> resetPlayer(BuildContext context, WidgetRef ref) async {
   final repo = ref.read(repositoryProvider);
   final ok = await confirmAction(context, title: 'Forget this player?', confirm: 'Forget player',
-      body: 'This removes your identity from this phone. It does not delete your server data. You may permanently lose access to your groups and history. Your name cannot restore them.');
+      body: 'This removes your local identity. It does not delete your server data. You may permanently lose access to your groups and history. Your name cannot restore them.');
   if (!ok || !context.mounted) return;
   ref.invalidate(lastGroupProvider);
   if (await runAction(context, repo.signOut) && context.mounted) context.go('/welcome');

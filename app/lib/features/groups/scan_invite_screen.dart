@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -63,7 +64,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
             textAlign: TextAlign.center,
           ),
           const Gap(20),
-          if (denied) CcButton('Open settings', icon: 'settings', onPressed: PlatformBridge.openAppSettings),
+          if (denied && !kIsWeb) CcButton('Open settings', icon: 'settings', onPressed: PlatformBridge.openAppSettings),
           if (!denied) CcButton('Try again', icon: 'refresh', onPressed: () => _controller.start()),
           const Gap(10),
           CcButton('Type the code instead', variant: BtnVariant.ghost, onPressed: () => context.pop()),

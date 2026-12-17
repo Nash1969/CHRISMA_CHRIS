@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -475,10 +473,11 @@ class _SubmitTaskScreenState extends ConsumerState<SubmitTaskScreen> {
           ? await picker.pickVideo(source: camera ? ImageSource.camera : ImageSource.gallery, maxDuration: const Duration(seconds: 60))
           : await picker.pickImage(source: camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 1920, imageQuality: 82);
       if (x == null) return;
-      final bytes = await File(x.path).readAsBytes();
+      final bytes = await x.readAsBytes();
+      if (!mounted) return;
       setState(() => _files.add(EvidenceUpload(kind: kind, fileName: x.name, mime: _mimeFor(x.name, kind == EvidenceType.video ? 'video/mp4' : 'image/jpeg'), bytes: bytes)));
     } catch (_) {
-      if (mounted) showSnack(context, 'Couldn’t open that file. Check the app’s permission in Android settings.', error: true);
+      if (mounted) showSnack(context, 'Couldn’t open that file. Check the app’s permission in your device settings.', error: true);
     }
   }
 
