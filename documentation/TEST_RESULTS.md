@@ -1,5 +1,9 @@
 # Test results
 
+## Home Screen web app (2026-12-17)
+
+Release build succeeded with the v1.0.5+6 gameplay bundle unchanged. 60 Flutter tests passed, analysis reported 40 informational notices. Both checks in `node --test scripts/pwa.test.mjs` passed, including offline fallback and bypass of game requests. Local Chrome at 390 x 844 loaded the manifest, registered the scoped worker, decoded the Apple icon and rendered onboarding. Physical iPhone installation and mixed-device sessions remain unverified.
+
 ## Late joining v1.0.5+6 (2026-12-17)
 
 Migration 20261217000100 deployed. The hosted late_join_rollback.sql check passed and rolled back. Two approvals during active and paused play preserved round one, all prior aliases and a seeded score. Non-organizer approval, unopened chat writes and final-round invitations were rejected. Both players entered round two with zero points. Local database regressions also passed.

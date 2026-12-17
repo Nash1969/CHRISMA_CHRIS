@@ -4,7 +4,7 @@
 
 **A Christmas guessing game for friends**
 
-[**Play in Safari or your browser**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.5) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
+[**Install on iPhone or play online**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.5) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
 
 Android 8.0+ &nbsp; · &nbsp; v1.0.5 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
 
@@ -30,7 +30,14 @@ Captured in the Android app with fictional demo players. Tap a screenshot for a 
 
 ## Join your friends
 
-**iPhone and iPad** · [Open CHRISMA CHRIS in Safari](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/). Enter your name, tap **Let’s Play**, then **Join** with the same invite code as Android players. No installation required. Use the same regular browser each time. Private browsing, clearing website data or switching browsers can lose your player identity. Your Android app identity does not transfer automatically.
+### Install on iPhone or iPad
+
+1. Open [CHRISMA CHRIS in Safari](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/).
+2. Tap **Share** and choose **Add to Home Screen**. If needed, tap **Edit Actions** to add that option.
+3. Turn on **Open as Web App** if shown, then tap **Add**.
+4. Launch the Christmas mask icon **before entering your name**. Tap **Let’s Play**, then **Join** with the same invitation code as Android friends.
+
+**Already playing in Safari?** The Home Screen app may have a separate identity. If it asks for your name again, return to the original Safari tab to keep playing. Keep your website data and use the same icon or browser each time. Entering the same name cannot restore a game. Multiplayer requires internet access.
 
 **Android APK**
 

@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "CHRISMA CHRIS",
+  "short_name": "Chrisma Chris",
+  "description": "Play secret Christmas challenges and guess your mystery friend.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08271f",
+  "theme_color": "#08271f",
+  "lang": "en",
+  "categories": [
+    "games",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "icons/chrisma-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/chrisma-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -7,6 +7,12 @@
   <meta name="theme-color" content="#08271f">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Play CHRISMA CHRIS with friends. Join your group, send secret challenges and guess who is behind the mask.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CHRISMA CHRIS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
   <title>CHRISMA CHRIS</title>
   <link rel="icon" href="emblem.svg">
   <style>body{margin:0;background:#08271f;color:#f6e3bc}#splash{display:grid;place-content:center;justify-items:center;height:100dvh;letter-spacing:.12em;font:600 20px Georgia}#splash img{width:104px}</style>
@@ -14,6 +20,11 @@
 <body>
   <div id="splash"><img alt="" src="emblem.svg"><p>CHRISMA CHRIS</p></div>
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(new URL('sw.js', document.baseURI), {
+        scope: new URL('./', document.baseURI).href, updateViaCache: 'none'
+      }).catch(() => console.warn('Offline reconnect screen unavailable.'));
+    }
     window.addEventListener('flutter-first-frame',()=>document.getElementById('splash')?.remove());
     window.shareChrismaInvite=async text=>{
       if(navigator.share){
