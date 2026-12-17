@@ -467,6 +467,11 @@ class LobbyScreen extends ConsumerWidget {
           final tooFew = members != null && members.length < 3;
           // Still "scheduled" after its start time means the engine is waiting for at least 3 players (for everyone).
           return PageList(children: [
+            if (v.group.isOrganizer) ...[
+              CcButton('Group settings', icon: 'settings', variant: BtnVariant.secondary,
+                  onPressed: () => context.push('/g/$groupId/admin/settings')),
+              const Gap(12),
+            ],
             if (started) ...[
               const InfoBanner('users', 'At least 3 players are needed so nobody is paired with themselves. Share the invite to get started.',
                   tone: Tone.warn),

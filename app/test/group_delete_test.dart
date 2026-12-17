@@ -6,6 +6,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_app.dart';
 
 void main() {
+  testWidgets('owner can delete a scheduled group from the waiting lobby', (t) async {
+    final (_, router, repo) = await pumpApp(t);
+    const id = DemoGameRepository.group2Id;
+    await go(t, router, '/g/$id/lobby');
+    await t.tap(find.text('Group settings'));
+    await settle(t);
+    await t.scrollUntilVisible(find.text('Delete Group'), 250, scrollable: find.byType(Scrollable).first);
+    await settle(t);
+    await t.tap(find.text('Delete Group'));
+    await settle(t);
+    await t.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(EditableText)), 'DELETE');
+    await t.pump();
+    await t.tap(find.text('Delete Group').last);
+    await settle(t);
+    expect(router.state.uri.path, '/groups');
+    expect(await repo.groupAccessible(id), isFalse);
+    expect(await repo.groupAccessible(gid), isTrue);
+  });
+
+  testWidgets('waiting participants cannot open group settings', (t) async {
+    final (_, router, _) = await pumpApp(t, scenario: DemoScenario.scheduled);
+    await go(t, router, '/g/$gid/lobby');
+    expect(find.text('Waiting lobby'), findsOneWidget);
+    expect(find.text('Group settings'), findsNothing);
+  });
+
   testWidgets('owner must confirm exact DELETE and can cancel', (t) async {
     final (_, router, repo) = await pumpApp(t, scenario: DemoScenario.organizer);
     await go(t, router, '/g/$gid/admin/settings');

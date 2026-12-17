@@ -1,5 +1,9 @@
 # CHRISMA CHRIS changes
 
+## 1.0.4+5 (2026-12-16)
+
+Owners can open Group settings directly from the waiting lobby and delete a group before the first round. This works with only one player. The confirmation, permissions and scoring rules are unchanged. No migration is required beyond 20261216001300.
+
 ## 1.0.3+4 (2026-12-16)
 
 Private Android debug build. Install over 1.0.2 without uninstalling or clearing app storage.

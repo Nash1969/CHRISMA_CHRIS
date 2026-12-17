@@ -4,9 +4,9 @@
 
 **A Christmas guessing game for friends**
 
-[**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.3/CHRISMA_CHRIS_v1.0.3.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.3) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
+[**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.4) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
 
-Android 8.0+ &nbsp; · &nbsp; v1.0.3 &nbsp; · &nbsp; 203 MB &nbsp; · &nbsp; Debug build for testing
+Android 8.0+ &nbsp; · &nbsp; v1.0.4 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
 
 </div>
 
@@ -14,11 +14,25 @@ Android 8.0+ &nbsp; · &nbsp; v1.0.3 &nbsp; · &nbsp; 203 MB &nbsp; · &nbsp; De
 
 Every round, you get a secret name and a friend to surprise. Give them a challenge, exchange anonymous messages and look for clues about the friend setting **your** tasks. Can you work out who they are before the Grand Reveal?
 
+## Inside the game
+
+Captured in the Android app with fictional demo players. Tap a screenshot for a closer look.
+
+| **Secret identity** | **Round tasks** | **Anonymous chat** |
+| :---: | :---: | :---: |
+| [![Secret identity in CHRISMA CHRIS](documentation/media/10-secret-identity-allocation.png)](documentation/media/10-secret-identity-allocation.png) | [![Round tasks in CHRISMA CHRIS](documentation/media/15-received-tasks.png)](documentation/media/15-received-tasks.png) | [![Anonymous chat in CHRISMA CHRIS](documentation/media/24-active-anonymous-conversation.png)](documentation/media/24-active-anonymous-conversation.png) |
+| Discover your alias | View your tasks | Trade clues |
+
+| **Guess Who** | **Leaderboard** | **Grand Reveal** |
+| :---: | :---: | :---: |
+| [![Guess Who in CHRISMA CHRIS](documentation/media/26-guess-your-chris-mom-dad.png)](documentation/media/26-guess-your-chris-mom-dad.png) | [![Leaderboard in CHRISMA CHRIS](documentation/media/29-leaderboard.png)](documentation/media/29-leaderboard.png) | [![Grand Reveal in CHRISMA CHRIS](documentation/media/34-grand-reveal-countdown.png)](documentation/media/34-grand-reveal-countdown.png) |
+| Seal your guess | Follow the scores | Count down together |
+
 ## Join your friends
 
-<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.3/CHRISMA_CHRIS_v1.0.3.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.3 Android APK"></a>
+<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.4 Android APK"></a>
 
-1. **Download** the [APK](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.3/CHRISMA_CHRIS_v1.0.3.apk) on your phone or scan the QR code.
+1. **Download** the [APK](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) on your phone or scan the QR code.
 2. **Install** the APK. Already playing? Choose **Update**.
 3. **Enter your name** and tap **Let’s Play**.
 4. **Join** with your friend’s invite code or tap **Create** to host a game.
@@ -44,7 +58,7 @@ Free to play. No email, password or GitHub account required.
 <details>
 <summary><strong>Hosting a game? Find group settings before the first round</strong></summary>
 
-From **My Groups**, open **Profile → Games → your group → Admin dashboard → Group settings**. Once the game starts, you can also tap **Admin** on the group home screen.
+Open your group and tap **Group settings** in the waiting lobby. You can do this even if you are the only player. Once the game starts, use **Admin → Group settings**.
 
 Only the owner can use **Danger Zone → Delete Group**. Typing `DELETE` and confirming permanently removes the group and its game history for everyone. Other groups and player accounts stay intact.
 
@@ -53,10 +67,10 @@ Only the owner can use **Danger Zone → Delete Group**. Typing `DELETE` and con
 <details>
 <summary><strong>Verify the Android download</strong></summary>
 
-The v1.0.3+4 APK is debug-signed for testing. Compare the SHA-256 of `CHRISMA_CHRIS_v1.0.3.apk` with this value.
+The v1.0.4+5 APK is debug-signed for testing. Compare the SHA-256 of `CHRISMA_CHRIS_v1.0.4.apk` with this value.
 
 ```text
-0e5e5e331164280e55a819f26a00515dcf1fec5e97c8bebc3205d7a762bf7ec3
+442245e5b6f238240e5403d017bd1a7890b9d7ccb493df8140e33835be1ff31e
 ```
 
 </details>
@@ -127,7 +141,7 @@ flutter build apk --debug --dart-define-from-file=env/dev.json
 
 The debug APK appears at `app/build/app/outputs/flutter-apk/app-debug.apk`. Keep binaries in GitHub Releases. The owner controls production signing.
 
-To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.3.apk`.
+To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.4.apk`.
 
 ### Project references
 

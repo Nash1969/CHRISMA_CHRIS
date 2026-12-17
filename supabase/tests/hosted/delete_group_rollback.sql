@@ -76,6 +76,15 @@ begin
        or exists(select from public.messages where conversation_id=cid)
        or exists(select from public.task_submissions where task_id=tid) then raise exception 'cascade failure'; end if;
   end loop;
+  -- The unrelated control group still has only its owner and has never started.
+  if (select status from public.groups where id=other) is distinct from 'scheduled'
+    then raise exception 'expected scheduled group'; end if;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u[4],'role','authenticated','is_anonymous',true)::text,true);
+  set local role authenticated;
+  perform public.delete_group(other);
+  reset role;
+  if exists(select from public.groups where id=other) or exists(select from public.group_members where group_id=other)
+    or not exists(select from public.profiles where id=u[4]) then raise exception 'scheduled deletion failed'; end if;
   if has_function_privilege('anon','public.delete_group(uuid)','execute')
     or has_function_privilege('authenticated','public.deleted_group_evidence()','execute') then raise exception 'unexpected grant'; end if;
 end $$;

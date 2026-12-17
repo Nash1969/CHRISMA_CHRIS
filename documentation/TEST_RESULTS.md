@@ -2,6 +2,12 @@
 
 Only results that were actually run are listed. Each row names where the evidence lives.
 
+## 1.0.4+5 verification (2026-12-16)
+
+On December 17, the emulator accepted a repeat install with the original install timestamp. After a startup timeout and an Android System UI prompt, a cold launch returned OK and the welcome screen was confirmed by UI inspection and screenshot. The APK contains 179,928,067 bytes. The poster and README QR codes both decode to the public v1.0.4 APK.
+
+58 Flutter tests passed, including owner deletion in the waiting lobby and hiding the shortcut from participants. Analysis with --no-fatal-infos passed with 41 informational findings. The local PGlite rollback test covered an owner-only scheduled group, an active group and a revealed group. No hosted data was changed. Android accepted the debug APK over 1.0.3 and retained firstInstallTime. The first cold launch returned OK before the emulator disconnected. Physical phone verification remains outstanding.
+
 ## 1.0.3+4 verification (2026-12-16)
 
 - Reproduced on Android using the real router and fictional demo data. At frame 24 the previous picker had scheduled 26 route notifications and stacked 23 results and stamps. A mounted picker kept scheduling replacements on rebuild after invalidation. The corrected flow had 3 notifications and one result and stamp. Back returned to the game. See local reports `guess-before.log` and `v103-retry-guess_flow.log`.
