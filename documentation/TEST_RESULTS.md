@@ -1,5 +1,11 @@
 # Test results
 
+## Late joining v1.0.5+6 (2026-12-17)
+
+Migration 20261217000100 deployed. The hosted late_join_rollback.sql check passed and rolled back. Two approvals during active and paused play preserved round one, all prior aliases and a seeded score. Non-organizer approval, unopened chat writes and final-round invitations were rejected. Both players entered round two with zero points. Local database regressions also passed.
+
+All 60 native Flutter tests passed. Analysis reported 40 informational notices. The Android emulator accepted an in-place install with the previous certificate. First launch timed out during a System UI stall. Cold retry opened name-only onboarding offline. Chrome widget tests stalled loading the test iframe. The web release compiled, displayed the splash screen locally and matched the published JS checksum. No physical Safari or live cross-device game was tested.
+
 ## Browser release (2026-12-17)
 
 The JS release build succeeded. All 58 native tests passed. Analysis passed with 40 informational findings. The deployed page, JS and CanvasKit returned HTTP 200. At 390 x 844 the live browser displayed onboarding and enabled play after name input. Supabase reported anonymous sign-in enabled and accepted signup, preview and join CORS preflights. No hosted player was created. Automated Flutter Chrome tests stalled loading the first iframe and were stopped. Physical Safari, camera, media uploads, session recovery and a live mixed-device round remain unverified.

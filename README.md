@@ -4,9 +4,9 @@
 
 **A Christmas guessing game for friends**
 
-[**Play in Safari or your browser**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.4) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
+[**Play in Safari or your browser**](https://nash1969.github.io/CHRISMA_CHRIS_Downloads/) &nbsp; · &nbsp; [**Download the Android APK ↓**](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) &nbsp; · &nbsp; [Release notes](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/tag/v1.0.5) &nbsp; · &nbsp; [Screenshots](#inside-the-game) &nbsp; · &nbsp; [How to play](#how-to-play) &nbsp; · &nbsp; [Developer guide](#developer-guide)
 
-Android 8.0+ &nbsp; · &nbsp; v1.0.4 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
+Android 8.0+ &nbsp; · &nbsp; v1.0.5 &nbsp; · &nbsp; 180 MB &nbsp; · &nbsp; Debug build for testing
 
 </div>
 
@@ -34,9 +34,9 @@ Captured in the Android app with fictional demo players. Tap a screenshot for a 
 
 **Android APK**
 
-<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.4 Android APK"></a>
+<a href="https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk"><img align="right" src="documentation/media/android-qr.png" width="172" alt="Scan to download the v1.0.5 Android APK"></a>
 
-1. **Download** the [APK](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.4/CHRISMA_CHRIS_v1.0.4.apk) on your phone or scan the QR code.
+1. **Download** the [APK](https://github.com/Nash1969/CHRISMA_CHRIS_Downloads/releases/download/v1.0.5/CHRISMA_CHRIS_v1.0.5.apk) on your phone or scan the QR code.
 2. **Install** the APK. Already playing? Choose **Update**.
 3. **Enter your name** and tap **Let’s Play**.
 4. **Join** with your friend’s invite code or tap **Create** to host a game.
@@ -75,10 +75,10 @@ Only the owner can use **Danger Zone → Delete Group**. Typing `DELETE` and con
 <details>
 <summary><strong>Verify the Android download</strong></summary>
 
-The v1.0.4+5 APK is debug-signed for testing. Compare the SHA-256 of `CHRISMA_CHRIS_v1.0.4.apk` with this value.
+The v1.0.5+6 APK is debug-signed for testing. Compare the SHA-256 of `CHRISMA_CHRIS_v1.0.5.apk` with this value.
 
 ```text
-442245e5b6f238240e5403d017bd1a7890b9d7ccb493df8140e33835be1ff31e
+a1764d6fb8db9350d25e1d1270d1c2b272b15294ecaa2021a243f1746f31b950
 ```
 
 </details>
@@ -149,7 +149,7 @@ flutter build apk --debug --dart-define-from-file=env/dev.json
 
 The debug APK appears at `app/build/app/outputs/flutter-apk/app-debug.apk`. Keep binaries in GitHub Releases. The owner controls production signing.
 
-To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.4.apk`.
+To update an attached Android device from the download directory, run `adb install -r .\CHRISMA_CHRIS_v1.0.5.apk`.
 
 ### Project references
 

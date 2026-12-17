@@ -27,4 +27,4 @@ See documentation/IMPLEMENTATION_CHECKLIST.md for item-level status and NEXT_STE
 
 ## 2026-12-17 | Late admission, 1.0.5+6
 
-D-02 now permits organizer approval for next-round entry on Android and web. Apply migration 20261217000100 before distributing the clients. Local Flutter tests passed (60), analysis returned only 40 informational notices. Local PostgreSQL via PGlite passed late admission, group deletion, cleanup, smoke, removed-member and cross-group checks. Run `supabase/tests/hosted/late_join_rollback.sql` for isolated verification.
+D-02 now permits organizer approval for next-round entry on Android and web. Migration 20261217000100 deployed. Android and web v1.0.5 published. Local Flutter tests passed (60), analysis returned only 40 informational notices. Local PostgreSQL via PGlite passed late admission, group deletion, cleanup, smoke, removed-member and cross-group checks. Hosted `supabase/tests/hosted/late_join_rollback.sql` passed with rollback.
